@@ -28,5 +28,5 @@ for rh in RHS:
     rows.append(rec)
     print(f"RH {rh:.2f} L{res.n_liquids} " + "  ".join(f"{k}={v:.3g}" for k, v in rec.items()
           if k.endswith(("w_water", "w_PEG", "w_AS", "eta_aquorg", "mass_mg"))), flush=True)
-pd.DataFrame(rows).to_csv(f"{OUT}/m3a_peg_as_290K.csv", index=False)
-print(NAME, f"C{nC}H{nH}O{nO} M {M_ORG*1e3:.1f} Tg {TG:.1f} eta0 {ETA0:.3g}")
+pd.DataFrame(rows).to_csv(f"{OUT}/m3a_peg_as_{TAG}.csv", index=False)
+print(NAME, f"T {T} K C{nC}H{nH}O{nO} M {M_ORG*1e3:.1f} Tg {TG:.1f} eta0 {ETA0:.3g}")

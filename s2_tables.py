@@ -2,7 +2,7 @@
 + AS on a mass-fraction grid down to w_water = 0.03 (needed for drying to RH ~0.2).
   mu_P = ln a_P / M_P - ln a_w / M_w,  mu_S = (2 ln a_NH4 + ln a_SO4)/M_AS - ln a_w / M_w   (per kg, RT units)
   log10 eta = x_org log10 eta_aquorg + (1 - x_org) log10 eta_aquelec  (as m3f_visc_table.py), for several eta0.
-Output: results/<NAME>/tables_290K.npz"""
+Output: results/<NAME>/tables_<TAG>.npz (TAG = 290K for T_K 290.15, the default)"""
 import warnings, time; warnings.filterwarnings("ignore")
 import numpy as np
 from aiomfac_py.phase_equilibrium import ExplicitLiquidModel
@@ -36,7 +36,7 @@ for a in range(0, G, step):
             eo = aquorg_viscosity(MODEL, r, T, {2: e0}).eta_pas; ee = aquelec_viscosity(MODEL, r, T, {2: e0}).eta_pas
             L10[k, a, b] = xo * np.log10(eo) + (1 - xo) * np.log10(ee)
     if a % 20 == 0: print(f"visc row {a} ({time.time()-t0:.0f}s)", flush=True)
-np.savez(f"{OUT}/tables_290K.npz", wp=wp, ws=ws, mu_P=EP, mu_S=ES, lnaw=AW, g=GG,
+np.savez(f"{OUT}/tables_{TAG}.npz", wp=wp, ws=ws, mu_P=EP, mu_S=ES, lnaw=AW, g=GG,
          visc_wp=wp[::step], visc_ws=ws[::step], log10eta=L10[:, ::step, ::step], eta0=np.array(ETA0S),
-         M_PEG=M_ORG, M_AS=M_AS, MW=MW, name=NAME, Tg=TG)
+         M_PEG=M_ORG, M_AS=M_AS, MW=MW, name=NAME, Tg=TG, T=T)
 print("done", np.isfinite(EP[ok]).all(), np.nanmin(L10), np.nanmax(L10))

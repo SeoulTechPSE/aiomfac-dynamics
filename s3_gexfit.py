@@ -7,10 +7,10 @@ Checks: tie lines of the fit vs the AIOMFAC PhaseEquilibrium compositions (s1_ph
 import sys
 import numpy as np, pandas as pd
 from scipy.optimize import fsolve
-from soa_common import OUT
-DEG = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+from soa_common import OUT, TAG, T
+DEG = int(sys.argv[1]) if len(sys.argv) > 1 else 12          # the committed gex_fit_290K.npz is degree 12
 WMIN_W = float(sys.argv[2]) if len(sys.argv) > 2 else 0.04
-Tb = np.load(f"{OUT}/tables_290K.npz")
+Tb = np.load(f"{OUT}/tables_{TAG}.npz")
 wp, ws = Tb["wp"], Tb["ws"]; MP, MS, MW = float(Tb["M_PEG"]), float(Tb["M_AS"]), float(Tb["MW"])
 P, S = np.meshgrid(wp, ws, indexing="ij"); Wt = 1 - P - S
 with np.errstate(all="ignore"):
@@ -39,7 +39,7 @@ def G(p, s):
             float((bp @ coef)[0]) + np.log(p) / MP - np.log(w) / MW, float((bs @ coef)[0]) + 3 * np.log(s) / MS - np.log(w) / MW)
 def lnaw(p, s):
     g, gp, gs = G(p, s); return MW * (g - p * gp - s * gs)
-M3A = pd.read_csv(f"{OUT}/m3a_peg_as_290K.csv").set_index("RH")
+M3A = pd.read_csv(f"{OUT}/m3a_peg_as_{TAG}.csv").set_index("RH")
 ties, worst = [], 0
 for rh in [0.81, 0.80, 0.75, 0.70, 0.60, 0.50, 0.40, 0.30, 0.25, 0.20]:
     r = M3A.loc[rh]
@@ -54,5 +54,5 @@ for rh in [0.81, 0.80, 0.75, 0.70, 0.60, 0.50, 0.40, 0.30, 0.25, 0.20]:
     print(f"RH {rh}: AIOMFAC org {x0[0]:.4f}/{x0[1]:.4f} aq {x0[2]:.2g}/{x0[3]:.4f} | fit org {x[0]:.4f}/{x[1]:.4f} "
           f"aq {x[2]:.2g}/{x[3]:.4f} {'ok' if ier == 1 else msg[:30]}  ln aw(AIOMFAC pts) org {lnaw(x0[0],x0[1])-np.log(rh):+.4f} aq {lnaw(x0[2],x0[3])-np.log(rh):+.4f}")
 print("max tie-line deviation (RH<=0.80):", f"{worst:.4f}")
-np.savez(f"{OUT}/gex_fit_290K.npz", coef=coef, i=np.array([e[0] for e in EXP]), e=np.array([e[1] for e in EXP]),
-         M_PEG=MP, M_AS=MS, MW=MW, water_ideal=1, ties=np.array(ties), deg=DEG)
+np.savez(f"{OUT}/gex_fit_{TAG}.npz", coef=coef, i=np.array([e[0] for e in EXP]), e=np.array([e[1] for e in EXP]),
+         M_PEG=MP, M_AS=MS, MW=MW, water_ideal=1, ties=np.array(ties), deg=DEG, T=T)

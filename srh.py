@@ -4,7 +4,8 @@ import numpy as np
 from aiomfac_py import Component
 from aiomfac_py.phase_equilibrium import PhaseEquilibrium
 from aiomfac_py.s2as import smiles_to_components
-T = 290.15
+import os
+T = float(os.environ.get("T_K", 290.15))
 systems = {"PEG400": ("OCC" + "OCC" * 8 + "O", 18.01528e-3 + 9 * 44.0526e-3, (0.90, 0.92)),
            "MBTCA": ("OC(=O)CC(C(=O)O)C(C)(C(=O)O)C", 0.20418, (0.81, 0.82))}
 for name, (smi, M, (lo, hi)) in systems.items():
@@ -17,4 +18,4 @@ for name, (smi, M, (lo, hi)) in systems.items():
         mid = 0.5 * (lo + hi)
         if nl(mid) == 2: lo = mid
         else: hi = mid
-    print(f"{name}: separation RH (binodal a_w, 1:1, 290.15 K) = {0.5*(lo+hi):.4f}")
+    print(f"{name}: separation RH (binodal a_w, 1:1, {T} K) = {0.5*(lo+hi):.4f}")
