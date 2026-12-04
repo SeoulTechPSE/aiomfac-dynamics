@@ -5,7 +5,8 @@ from aiomfac_py import ActivityModel, Component
 from aiomfac_py.s2as import smiles_to_components
 from aiomfac_py.viscosity import predict_tg_derieux2018, pure_organic_viscosity_vtf
 from indigo import Indigo
-T = 290.15
+T = float(os.environ.get("T_K", 290.15))
+TAG = f"{round(T)}K"          # file suffix: 290.15 K -> 290K (the original files)
 CAND = {"MBTCA": "OC(=O)CC(C(=O)O)C(C)(C(=O)O)C",
         "DTAA": "CC(=O)OC(C)(C)C(CC(=O)O)CC(=O)O",
         "terpenylic": "OC(=O)C1(C)CCC(=O)C1CC(=O)O"}

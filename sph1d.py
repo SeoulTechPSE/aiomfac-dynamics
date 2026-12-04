@@ -17,7 +17,10 @@ Additions for the viscous-SOA follow-up:
          Lambda_ij = m_i delta_ij - (m_i w_j + w_i m_j) + w_i w_j (m_P + m_S + m_W),   i, j in {P, S}
      so water has its own mobility (default --mob3 0: the diagonal L_i = M_i w_i (1 - w_i) of m3g);
      --dw_model <name>: water mobility m_W = M_W w_W D_W(a_w)/D_ref from a measured D_W(a_w) at the local water activity
-     (results/water_diffusion/dw_aw_290K.csv: mbtca, m5as, soa_lienhard, som_price), instead of (eta_ref/eta)^xi_w.
+     (results/water_diffusion/dw_aw_290K.csv: mbtca, m5as, soa_lienhard, som_price), instead of (eta_ref/eta)^xi_w;
+   * --T selects the tables of that temperature: <system>/gex_fit_<TAG>.npz, m3a_peg_as_<TAG>.csv, tables_<TAG>.npz and
+     dw_aw_<TAG>.csv with TAG = round(T) K (290K for the default 290.15; make others with T_K=... s1/s2/s3 and
+     water_diffusion.py). --T also sets p_sat; --D, --Dg and --eta_ref stay as given.
 Newton with the exact Jacobian (12 coloured JVPs, block-banded LU)."""
 import argparse
 import json
@@ -48,7 +51,7 @@ def parse(argv=None):
     ap.add_argument("--D", type=float, default=1e-10)
     ap.add_argument("--Dg", type=float, default=2.5e-5)
     ap.add_argument("--rho", type=float, default=1150.0)
-    ap.add_argument("--T", type=float, default=290.15)
+    ap.add_argument("--T", type=float, default=290.15, help="K; picks the <system>/*_<round(T)>K tables")
     ap.add_argument("--R0_um", type=float, default=10.0)
     ap.add_argument("--wet", type=float, default=2.0)
     ap.add_argument("--rh_ref", type=float, default=0.85)
@@ -91,7 +94,9 @@ class Thermo:
 
     def __init__(self, a):
         import pandas as pd
+        tag = f"{round(a.T)}K"
         if a.system == "peg":
+            assert tag == "290K", "the paper_6 PEG data are for 290.15 K only"
             TB = np.load(os.path.join(a.data, "m3e_table_290K.npz"))
             self.MP, self.MS, self.MW = float(TB["M_PEG"]), float(TB["M_AS"]), float(TB["MW"])
             GF = np.load(os.path.join(a.data, "m3f_gex_fit_290K.npz"))
@@ -101,16 +106,25 @@ class Thermo:
             meta = json.load(open(os.path.join(a.data, "m3e/rh0.85_wet2_kP0.0002_n200_s1_meta.json")))
             self.sigma_num = meta["sigma_num"]
         else:
-            GF = np.load(os.path.join(a.system, "gex_fit_290K.npz"))
+            GF = np.load(self._need(a.system, f"gex_fit_{tag}.npz"))
             self.MP, self.MS, self.MW = float(GF["M_PEG"]), float(GF["M_AS"]), float(GF["MW"])
             self.water = bool(int(GF["water_ideal"]))
-            self.phases = pd.read_csv(os.path.join(a.system, "m3a_peg_as_290K.csv")).set_index("RH")
-            self.visc_file = os.path.join(a.system, "tables_290K.npz")
+            self.phases = pd.read_csv(self._need(a.system, f"m3a_peg_as_{tag}.csv")).set_index("RH")
+            self.visc_file = self._need(a.system, f"tables_{tag}.npz")
+            if "T" in GF:
+                assert abs(float(GF["T"]) - a.T) < 0.5, f"gex fit is for {float(GF['T'])} K, --T {a.T}"
             f = os.path.join(a.system, "sigma_num.json")
             self.sigma_num = json.load(open(f))["sigma_num"] if os.path.exists(f) else None
         self.c = jnp.array(GF["coef"], float)
         self.i = jnp.array(GF["i"], float)
         self.e = jnp.array(GF["e"], float)
+
+    @staticmethod
+    def _need(d, name):
+        f = os.path.join(d, name)
+        if not os.path.exists(f):
+            raise FileNotFoundError(f"{f} missing: make it with T_K=<T> python s1_phases.py; s2_tables.py; s3_gexfit.py")
+        return f
 
     def gex(self, p, s):
         s = jnp.maximum(s, 1e-4)
@@ -355,9 +369,11 @@ def run(argv=None):
     xi_w = a.visc if a.xi_w is None else a.xi_w
     if a.dw_model:
         assert a.mob3, "--dw_model needs --mob3 1"
-        assert abs(a.T - 290.15) < 0.5, "dw_aw_290K.csv is for 290.15 K"
         import pandas as pd
-        DT = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "results/water_diffusion/dw_aw_290K.csv"))
+        dwf = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"results/water_diffusion/dw_aw_{round(a.T)}K.csv")
+        if not os.path.exists(dwf):
+            raise FileNotFoundError(f"{dwf} missing: make it with T_K={a.T} python water_diffusion.py")
+        DT = pd.read_csv(dwf)
         dw_aw, dw_l10 = DT["a_w"].values, np.log10(DT[a.dw_model].values)
 
     def mobility(Uv):

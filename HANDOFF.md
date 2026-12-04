@@ -117,6 +117,13 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
   to the organic mobility. The spread between SOA data sets (21-608 s) is now the main uncertainty; an oligomer-rich SOA
   should be represented by its own D_W(a_w) data, not by eta0.
 
+## Session 3 (2026-12-05): temperature as a parameter
+- `T_K` (environment, default 290.15) in `soa_common.py`/`srh.py`/`water_diffusion.py`; files carry `_<round(T)>K`
+  (290 K names unchanged). `sph1d.py --T` picks `gex_fit_`, `m3a_peg_as_`, `tables_` and `dw_aw_<TAG>` and checks the
+  fit's stored T. PEG (paper6 bundle) stays 290 K only. `s3_gexfit.py` default degree is now 12 (= the committed fit).
+- Regression at 290.15 K: water_diffusion.py CSVs byte-identical, a 20 s `--dw_model mbtca` run bitwise identical.
+- 294.15 K tables (results/MBTCA/*_294K.*, results/water_diffusion/dw_aw_294K.csv): see below.
+
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
 - [x] eta_ref convention: D*eta fixed (eta_ref 0.0086 Pa s) adopted 2026-10-20. Use `--eta_ref 0.008603994797084933`
