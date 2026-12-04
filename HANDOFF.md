@@ -122,7 +122,15 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
   (290 K names unchanged). `sph1d.py --T` picks `gex_fit_`, `m3a_peg_as_`, `tables_` and `dw_aw_<TAG>` and checks the
   fit's stored T. PEG (paper6 bundle) stays 290 K only. `s3_gexfit.py` default degree is now 12 (= the committed fit).
 - Regression at 290.15 K: water_diffusion.py CSVs byte-identical, a 20 s `--dw_model mbtca` run bitwise identical.
-- 294.15 K tables (results/MBTCA/*_294K.*, results/water_diffusion/dw_aw_294K.csv): see below.
+- 294.15 K tables (results/MBTCA/*_294K.*, results/water_diffusion/dw_aw_294K.csv): phase compositions within 0.004
+  in w_water of 290 K, viscosity 1.3-1.6x lower (eta0 VTF 6.8e9 vs 6e10), D_W(a_w) 1.2-1.44x higher; separation RH
+  MBTCA 0.8171 (290 K 0.8169), PEG-400 0.9025 (0.9016). The G_ex fit (degree 12) matches as at 290 K for RH 0.3-0.81
+  (tie lines within 0.011); at RH 0.25/0.20 fsolve does not converge at either T (the 0.082 'max deviation' is that).
+- `run_temp.sh` (RH 0.85 -> 0.30, 10 um, measured D_W, D*eta fixed; --D/--Dg/--eta_ref kept at 290 K values):
+  mbtca t90 6.8 -> 4.6 s, t99 115.8 -> 85.2 s (x1.36); m5as t90 3.6 -> 2.6 s, t99 54.0 -> 44.0 s (x1.23).
+  Final R unchanged (0.8009 vs 0.8004). analyze.py reads only soa_rh* (290 K); soa294_* are compared by hand so far.
+- Re-running s3_gexfit.py at 290 K does not reproduce the committed coefficients bitwise (ill-conditioned LSQ, same
+  tie-line quality); the committed gex_fit_290K.npz is kept.
 
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
