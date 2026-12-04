@@ -1,0 +1,8 @@
+T 294.15 K, organic:AS 1:1 by dry mass
+D-I proxy f_d 0.3      O:C 0.37  SRH >= 0.995  (pinonic acid Tg 249 K, pinic acid Tg 262 K, dimer C19H28O7 Tg 330 K)
+D-I proxy f_d 0.5      O:C 0.37  SRH >= 0.995  (pinonic acid Tg 249 K, pinic acid Tg 262 K, dimer C19H28O7 Tg 330 K)
+pinonic acid           O:C 0.30  SRH 0.9945  (pinonic acid Tg 249 K)
+pinic acid             O:C 0.44  SRH 0.9789  (pinic acid Tg 262 K)
+MBTCA                  O:C 0.75  SRH 0.8171  (MBTCA Tg 286 K)
+DTAA                   O:C 0.60  SRH 0.9818  (DTAA Tg 293 K)
+terpenylic acid        O:C 0.56  SRH 0.9596  (terpenylic acid Tg 276 K)

@@ -153,6 +153,16 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
 - For E11 (rh0 0.95 for the real SOA proxies): MBTCA is single phase above RH 0.817, so --init coreshell needs a
   proxy that is phase separated at the start RH; the tie-line solve can fail where the fit is poor (RH <= 0.25).
 
+## Session 3c (2026-12-05): gate G2 of the work plan (proxy phase separated at the start RH)
+- `proxy_srh.py` (results/proxy_srh_294K.txt): separation RH at 294.15 K, AS 1:1. D-I proxy (pinonic + pinic acid
+  equal mass + dimer C19H28O7 = pinic acid ester of 10-hydroxypinonic acid, f_d 0.3 and 0.5): two-phase already at
+  RH 0.995, so the RH 0.95 core-shell start of E11 is possible. Pinonic 0.9945, DTAA 0.9818, pinic 0.9789,
+  terpenylic 0.9596, MBTCA 0.8171.
+- RH 0.95, f_d 0.3: organic-rich phase w_w 0.13, w_AS ~0; AS-rich phase w_org 0.009 (mostly pinic acid). The
+  pinonic/pinic/dimer ratio in the organic-rich phase is 0.36/0.32/0.32 vs 0.35/0.35/0.30 overall (equal below RH
+  0.8): the pseudo-component (fixed-ratio) approximation of E7/E8 looks good (gate G3).
+- Next: pseudo-component thermodynamics for the D-I proxy (phases, activity/viscosity grid, G_ex fit at 294 K).
+
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
 - [x] eta_ref convention: D*eta fixed (eta_ref 0.0086 Pa s) adopted 2026-10-20. Use `--eta_ref 0.008603994797084933`
