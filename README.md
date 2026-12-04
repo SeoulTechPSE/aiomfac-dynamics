@@ -15,7 +15,8 @@ Results are summarised in the doc "후속 연구 1 예비 결과". This folder h
 - `soa_common.py`, `s1_phases.py`, `s2_tables.py`, `s3_gexfit.py` — MBTCA + AS tables (aiomfac_py, 290.15 K):
   phase compositions (`m3a_peg_as_290K.csv`, same column names as paper6; "PEG" = organic), activity/viscosity grid
   (`tables_290K.npz`, eta0 = 6e10, 1e12, 1e14, 1e16 Pa s), G_ex fit (`gex_fit_290K.npz`, degree 12).
-  `SOA=DTAA` or `SOA=terpenylic` switches the proxy. Other temperatures: `T_K=294.15` (environment) for s1/s2/s3,
+  `SOA=DTAA` or `SOA=terpenylic` switches the proxy; `SOA=DI03`/`DI05` is the D-I proxy of the work plan (pinonic +
+  pinic acid + dimer C19H28O7 at f_d 0.3/0.5) as one fixed-ratio pseudo-component (`run_di.sh`, gate G3: `g3_check.py`). Other temperatures: `T_K=294.15` (environment) for s1/s2/s3,
   `water_diffusion.py` and `srh.py` writes `*_294K.*` files (suffix = rounded K; 290.15 K keeps the `_290K` names);
   `sph1d.py --T 294.15` then reads them (it stops with the commands to run if a table is missing). `--D`, `--Dg` and
   `--eta_ref` are not rescaled with T.

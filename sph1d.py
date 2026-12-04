@@ -128,6 +128,7 @@ class Thermo:
                 assert abs(float(GF["T"]) - a.T) < 0.5, f"gex fit is for {float(GF['T'])} K, --T {a.T}"
             f = os.path.join(a.system, "sigma_num.json")
             self.sigma_num = json.load(open(f))["sigma_num"] if os.path.exists(f) else None
+        self.c0 = float(GF["c0"]) if "c0" in GF else 0.0     # G_ex constant 1/M_W (fits from s3_gexfit.py after 2026-12-05)
         self.c = jnp.array(GF["coef"], float)
         self.i = jnp.array(GF["i"], float)
         self.e = jnp.array(GF["e"], float)
@@ -145,7 +146,7 @@ class Thermo:
 
     def g_full(self, p, s):
         pc, sc = jnp.maximum(p, 1e-6), jnp.maximum(s, 1e-6)
-        g = self.gex(p, s) + pc * (jnp.log(pc) - 1) / self.MP + 3 * sc * (jnp.log(sc) - 1) / self.MS
+        g = self.c0 + self.gex(p, s) + pc * (jnp.log(pc) - 1) / self.MP + 3 * sc * (jnp.log(sc) - 1) / self.MS
         if self.water:
             wc = jnp.maximum(1 - p - s, 1e-6)
             g = g + wc * (jnp.log(wc) - 1) / self.MW

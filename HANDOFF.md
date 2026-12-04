@@ -163,6 +163,35 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
   0.8): the pseudo-component (fixed-ratio) approximation of E7/E8 looks good (gate G3).
 - Next: pseudo-component thermodynamics for the D-I proxy (phases, activity/viscosity grid, G_ex fit at 294 K).
 
+## Session 3d (2026-12-05): D-I proxy as a pseudo-component (E7/E8 first pass), branch di-proxy
+- `soa_common.py`: SOA=DI03/DI05 = pinonic + pinic (equal mass) + dimer C19H28O7 (pinic acid ester of
+  10-hydroxypinonic acid) at f_d 0.3/0.5, one pseudo-component with fixed internal ratio Y: mu_P = sum Y_k ln a_k/M_k -
+  ln a_w/M_w, M_ORG number-average (217.7 / 245.9 g/mol). Pure-organic viscosities VTF with Derieux Tg (249, 262, 330 K;
+  stand-in for V); viscosity sets in tables: dTg 0, -16, +16, +21 K of every organic (E14 bands). One-compound
+  proxies give bitwise the same s1/s2 output as before.
+- Grid for D-I: extra rows near w_AS = 0 and w_org = 0, w_org to 0.985, w_water >= 0.01. G_ex fit: degree 14,
+  GEX_SMIN 4e-4, GEX_PMAX 0.985, w_w >= 0.015.
+- Fix in s3_gexfit.py/sph1d.py: G_ex carries the constant 1/M_W (g(0,0) = 0 but the water ideal term is -1/M_W there).
+  The polynomial has no constant; at w_AS >= 0.01 (MBTCA) sqrt(s) terms mimicked it, near w_AS = 0 they cannot and ln a_w
+  was off by exactly -1. Now c0 = 1/M_W is stored in the fit (`c0`) and added in sph1d (absent in old fits -> 0).
+- Gate G3 (`g3_check.py`, results/DI0x/g3_294K.*), DI03 (DI05 similar):
+  RH <= 0.92: internal ratio within 0.01 of Y, <= 2 % of the organic in the AS-rich phase -> pseudo-component fine.
+  RH 0.95: dy 0.03, 5 % (DI05 4 %); RH 0.97/0.99: 13 %/45 % (pinic acid partitions into the AS-rich phase): the
+  approximation fails above ~0.95. Tie lines of the fit vs AIOMFAC (robust solver, small compositions in log):
+  max 0.0048 for RH 0.80-0.40 (DI05 0.0035; plan's E8 criterion 0.003, mostly the 0.003-0.008 AS content of the
+  organic phase), 0.011 at RH 0.2. ln a_w error <= 0.0033 for RH 0.92-0.3 (0.009 at 0.95, 0.015 at 0.2 in the AS phase).
+- sigma_num (planar, rh_ref 0.75): DI03 0.0506, DI05 0.0527 (MBTCA 0.0033: far larger tie-line contrast). With
+  --wet 2 the step collapses (H = 0.10); --wet 0 runs. Core-shell start at RH 0.95: shell only 5.6 % of R (X_c 0.944);
+  hold 20 s: surface a_w 0.956 -> 0.950 (initial relaxation of the thin tanh shell), R drift 1.3e-3. Smoke step to
+  RH 0.30 (Lienhard SOA D_W): at 30 s surface a_w 0.30 but mean 0.64, centre 0.66 (water held behind the shell,
+  log fac min -5.9), mass 5e-7.
+- aiomfac_py 1.3.0 (installed now) gives AIOMFAC-VISC viscosities 5-28 % different from the committed MBTCA
+  290 K tables (phase compositions identical): the library changed since October. The 294 K MBTCA tables use the new
+  version, so the 290 -> 294 K viscosity ratio 1.3-1.6 includes 1.06-1.14 from the library; with one version the pure
+  T effect is 1.20-1.52. D_W (measured) does not depend on it.
+- For E11: the pseudo-component is valid up to RH ~0.92-0.95; decide between a 0.95 start (5 % organic in the core
+  neglected) and 0.92. Tg from V instead of Derieux; H = 0; thin shell needs n >= 600 and cs_width <= 0.02.
+
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
 - [x] eta_ref convention: D*eta fixed (eta_ref 0.0086 Pa s) adopted 2026-10-20. Use `--eta_ref 0.008603994797084933`

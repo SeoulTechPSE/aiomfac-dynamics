@@ -1,0 +1,10 @@
+core-shell at RH 0.95: fit tie line org 0.8668/0.0005 aq 0.00241/0.1647 (AIOMFAC org 0.8698/0.0005 aq 0.00853/0.1611), aq core X_c 0.9441, P:S 1.0000
+[di03_smoke] w0 0.1388/0.1388, Lambda 4.02, Pe_evap0 2.61, t0 0.986 s, H 0, tend 30.4, eta_ref 0.0086 Pa s
+t 0 (0 s, 0): R 1.0000, aw surf 0.9559 mean 0.9566 centre 0.9500, wP edge 0.864 [0.002, 0.864], layers 1, log fac min -1.5, mass 1.00000000/1.00000000 (0s)
+t 0.003227 (0.00318 s, 30): R 0.9974, aw surf 0.4415 mean 0.9468 centre 0.9499, wP edge 0.953 [0.002, 0.953], layers 1, log fac min -4.8, mass 1.00000008/1.00000002 (18s)
+t 0.01926 (0.019 s, 38): R 0.9892, aw surf 0.4279 mean 0.9442 centre 0.9480, wP edge 0.954 [0.002, 0.954], layers 1, log fac min -4.9, mass 1.00000005/1.00000004 (21s)
+t 0.1245 (0.123 s, 60): R 0.9477, aw surf 0.3775 mean 0.9332 centre 0.9372, wP edge 0.963 [0.002, 0.963], layers 1, log fac min -5.3, mass 0.99999995/1.00000009 (35s)
+t 0.7701 (0.76 s, 160): R 0.8441, aw surf 0.3158 mean 0.8758 centre 0.8833, wP edge 0.969 [0.000, 0.969], layers 1, log fac min -5.8, mass 0.99999978/1.00000025 (68s)
+t 4.846 (4.78 s, 387): R 0.7695, aw surf 0.3011 mean 0.7634 centre 0.7782, wP edge 0.972 [0.000, 0.972], layers 1, log fac min -5.9, mass 0.99999975/1.00000040 (149s)
+t 30.41 (30 s, 569): R 0.7323, aw surf 0.3001 mean 0.6380 centre 0.6613, wP edge 0.971 [-0.000, 0.971], layers 1, log fac min -5.9, mass 0.99999978/1.00000049 (212s)
+done di03_smoke {"steps": 569, "rejected": 0, "wall_s": 212.33381390571594}
