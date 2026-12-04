@@ -137,6 +137,22 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
 - Re-running s3_gexfit.py at 290 K does not reproduce the committed coefficients bitwise (ill-conditioned LSQ, same
   tie-line quality); the committed gex_fit_290K.npz is kept.
 
+## Session 3b (2026-12-05): core-shell initial condition (E11 prerequisite)
+- `sph1d.py --init coreshell`: tie line of the fitted g at --rh0 (fsolve from the AIOMFAC tie line; RH 0.80: org
+  0.3396/0.2273, aq 0.0981/0.3577 vs AIOMFAC 0.3460/0.2253, 0.0958/0.3604), core radius from the lever rule on the
+  overall organic:AS ratio (brentq on the tanh profile, P:S exactly 1), no noise. Default --init single is bitwise
+  unchanged (20 s run).
+- Hold tests (RH stays at rh0): RH 0.75 20 s and RH 0.80 100 s, surface a_w stays at rh0 to 1e-4, R moves 3-4e-4
+  (interface relaxation), mass 1e-8: the start state is an equilibrium of the model.
+- Step RH 0.80 (core-shell) -> 0.30, measured D_W 3-MBTCA (run_coreshell.sh): mean a_w history and the time to mean
+  a_w within 0.01 of RH (210.6 s) equal the homogeneous RH 0.85 start (210.2 s). t90/t99 are 16.7/175 s vs 6.8/116 s
+  only because f_w is normalised by the evaporable water from rh0 (less from 0.80, so 1 % is a smaller amount);
+  compare t_mean_s, not t99, across start states. The AS core phase separates again inside (organic-rich centre),
+  final structure organic centre / AS-rich layer / organic shell (2 organic layers, as the homogeneous start's 2-3).
+  R_final 0.8419 vs R_eq (AIOMFAC, relative to the RH 0.80 state) 0.8422.
+- For E11 (rh0 0.95 for the real SOA proxies): MBTCA is single phase above RH 0.817, so --init coreshell needs a
+  proxy that is phase separated at the start RH; the tie-line solve can fail where the fit is poor (RH <= 0.25).
+
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
 - [x] eta_ref convention: D*eta fixed (eta_ref 0.0086 Pa s) adopted 2026-10-20. Use `--eta_ref 0.008603994797084933`

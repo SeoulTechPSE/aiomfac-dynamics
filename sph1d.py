@@ -18,6 +18,8 @@ Additions for the viscous-SOA follow-up:
      so water has its own mobility (default --mob3 0: the diagonal L_i = M_i w_i (1 - w_i) of m3g);
      --dw_model <name>: water mobility m_W = M_W w_W D_W(a_w)/D_ref from a measured D_W(a_w) at the local water activity
      (results/water_diffusion/dw_aw_290K.csv: mbtca, m5as, soa_lienhard, som_price), instead of (eta_ref/eta)^xi_w;
+   * --init coreshell: start from the two-phase --rh0 equilibrium (tie line of the fitted g, lever rule, AS-rich core
+     and organic shell by default, --cs_core, --cs_width) instead of a homogeneous single-phase state;
    * --T selects the tables of that temperature: <system>/gex_fit_<TAG>.npz, m3a_peg_as_<TAG>.csv, tables_<TAG>.npz and
      dw_aw_<TAG>.csv with TAG = round(T) K (290K for the default 290.15; make others with T_K=... s1/s2/s3 and
      water_diffusion.py). --T also sets p_sat and, unless given, --D (x T/290.15) and --Dg (x (T/290.15)^1.75).
@@ -70,6 +72,10 @@ def parse(argv=None):
     ap.add_argument("--n", type=int, default=1000)
     ap.add_argument("--grade", type=float, default=1.0, help="ratio of the centre to the surface element size")
     ap.add_argument("--noise", type=float, default=0.005)
+    ap.add_argument("--init", default="single", choices=("single", "coreshell"),
+                    help="single: homogeneous --rh0 state + noise; coreshell: two-phase --rh0 state as core + shell")
+    ap.add_argument("--cs_core", default="aq", choices=("aq", "org"), help="phase in the core (default: AS-rich core, organic shell)")
+    ap.add_argument("--cs_width", type=float, default=0.02, help="tanh half-width of the core-shell interface (units of R)")
     ap.add_argument("--rseed", type=int, default=1)
     ap.add_argument("--tend_s", type=float, default=None)
     ap.add_argument("--dt0", type=float, default=1e-6)
@@ -148,6 +154,25 @@ class Thermo:
     def lnaw(self, p, s):
         gp, gs = jax.grad(lambda x, y: self.g_full(x, y).sum(), argnums=(0, 1))(p, s)
         return self.MW * (self.g_full(p, s) - p * gp - s * gs)
+
+    def tie_line(self, rh, guess):
+        """organic-rich and AS-rich compositions (w_P, w_S) of the fitted g at water activity rh: equal exchange
+        potentials, equal g - p g_p - s g_s, ln a_w = ln rh.  guess: (orgP, orgS, aqP, aqS), e.g. the AIOMFAC tie line."""
+        from scipy.optimize import fsolve
+        gfun = jax.jit(lambda p, s: self.g_full(jnp.asarray(p), jnp.asarray(s)))
+        ggrad = jax.jit(jax.grad(lambda p, s: self.g_full(jnp.asarray(p), jnp.asarray(s)), argnums=(0, 1)))
+
+        def parts(p, s):
+            g = float(gfun(p, s)); gp, gs = (float(v) for v in ggrad(p, s))
+            return gp, gs, g - p * gp - s * gs
+
+        def F(x):
+            A, B = parts(x[0], x[1]), parts(x[2], x[3])
+            return [A[0] - B[0], A[1] - B[1], A[2] - B[2], self.MW * A[2] - np.log(rh)]
+        x, info, ier, msg = fsolve(F, np.asarray(guess, float), full_output=True)
+        if np.max(np.abs(F(x))) > 1e-6:          # potentials are O(10-40) per kg in RT
+            raise RuntimeError(f"tie line of the fit at RH {rh} not found ({msg.strip()}); start from the AIOMFAC one")
+        return (x[0], x[1]), (x[2], x[3])
 
 
 def lnreg(w, wmin=WMIN):
@@ -341,8 +366,34 @@ def run(argv=None):
         prof = 0.5 * (1 + np.tanh(-np.abs(S.x) / 0.02 + 0.25 / 0.02))
         wp0 = S.aq[0] + (S.org[0] - S.aq[0]) * prof; ws0 = S.aq[1] + (S.org[1] - S.aq[1]) * prof
         w0 = (float(wp0.mean()), float(ws0.mean()))
+    elif a.init == "coreshell":
+        # equilibrium two-phase particle at rh0: tie line of the fitted g (started from AIOMFAC), core and shell volumes
+        # from the lever rule on the overall organic:AS ratio of the AIOMFAC particle (density taken constant, so mass
+        # fractions are volume fractions), tanh interface. No noise: the state is already phase separated.
+        from scipy.optimize import brentq
+        assert r0.n_liquids == 2, f"--init coreshell needs a two-phase --rh0 (RH {a.rh0} has {int(r0.n_liquids)})"
+        mo, ma = r0.org_mass_mg, r0.aq_mass_mg
+        ratio = (mo * r0.org_w_PEG + ma * r0.aq_w_PEG) / (mo * r0.org_w_AS + ma * r0.aq_w_AS)
+        org, aq = th.tie_line(a.rh0, (r0.org_w_PEG, r0.org_w_AS, max(r0.aq_w_PEG, 1e-7), r0.aq_w_AS))
+        core, shell = (aq, org) if a.cs_core == "aq" else (org, aq)
+        wv = S.x ** (a.dim - 1)
+
+        def profile(Xc):
+            phi = 0.5 * (1 + np.tanh((S.x - Xc) / a.cs_width))          # 0 in the core, 1 in the shell
+            return core[0] + (shell[0] - core[0]) * phi, core[1] + (shell[1] - core[1]) * phi
+
+        def mismatch(Xc):
+            p_, s_ = profile(Xc)
+            return np.trapezoid(p_ * wv, S.x) - ratio * np.trapezoid(s_ * wv, S.x)
+        Xc = brentq(mismatch, 1e-3, 1 - 1e-3, xtol=1e-12)
+        wp0, ws0 = profile(Xc)
+        w0 = (float(np.trapezoid(wp0 * wv, S.x) / np.trapezoid(wv, S.x)), float(np.trapezoid(ws0 * wv, S.x) / np.trapezoid(wv, S.x)))
+        if not a.quiet:
+            print(f"core-shell at RH {a.rh0}: fit tie line org {org[0]:.4f}/{org[1]:.4f} aq {aq[0]:.3g}/{aq[1]:.4f} "
+                  f"(AIOMFAC org {r0.org_w_PEG:.4f}/{r0.org_w_AS:.4f} aq {r0.aq_w_PEG:.3g}/{r0.aq_w_AS:.4f}), "
+                  f"{a.cs_core} core X_c {Xc:.4f}, P:S {ratio:.4f}", flush=True)
     else:
-        assert r0.n_liquids == 1, "--rh0 must be single phase"
+        assert r0.n_liquids == 1, "--rh0 must be single phase (or use --init coreshell)"
         w0 = (r0.single_w_PEG, r0.single_w_AS)
         rng = np.random.default_rng(a.rseed)
         wp0 = w0[0] + a.noise * rng.standard_normal(n + 1); ws0 = w0[1] - a.noise * rng.standard_normal(n + 1)
@@ -479,7 +530,7 @@ def run(argv=None):
     np.savez_compressed(f"{a.out}/{tag}.npz", X=Xn, t=np.array([s[0] for s in snaps]), R=np.array([s[1] for s in snaps]),
                         wP=np.array([s[2] for s in snaps]), wS=np.array([s[3] for s in snaps]),
                         aw=np.array([s[4] for s in snaps]), fac=np.array([s[5] for s in snaps]), args=json.dumps(vars(a)))
-    meta = {"tag": tag, "Lambda": LAM, "t0_s": t0_s, "H": H, "sigma_num": sig, "w0": w0, "org_ref": S.org, "aq_ref": S.aq,
+    meta = {"tag": tag, "init": a.init, "Lambda": LAM, "t0_s": t0_s, "H": H, "sigma_num": sig, "w0": w0, "org_ref": S.org, "aq_ref": S.aq,
             "steps": k, "rejected": nfail, "status": status, "wall_s": time.time() - t_wall}
     if a.dim == 1:
         p, s = U[0::4], U[1::4]

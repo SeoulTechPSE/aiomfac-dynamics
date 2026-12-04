@@ -107,13 +107,17 @@ def phase_table(T=290.15):
     return _SP[tag]
 
 
-def eq_water(rh, T=290.15):
+def eq_water(rh, T=290.15, rh0=0.85):
+    """equilibrium mean water mass fraction at rh and the mass ratio to the start state at rh0 (R = 1)"""
     SP = phase_table(T)
+
+    def mass(r):
+        return r.org_mass_mg + r.aq_mass_mg if r.n_liquids == 2 else r.single_mass_mg
     r = SP.loc[rh]
     if r.n_liquids == 2:
         mo, ma = r.org_mass_mg, r.aq_mass_mg
-        return (mo * r.org_w_water + ma * r.aq_w_water) / (mo + ma), (mo + ma) / SP.loc[0.85].single_mass_mg
-    return r.single_w_water, r.single_mass_mg / SP.loc[0.85].single_mass_mg
+        return (mo * r.org_w_water + ma * r.aq_w_water) / (mo + ma), (mo + ma) / mass(SP.loc[rh0])
+    return r.single_w_water, r.single_mass_mg / mass(SP.loc[rh0])
 
 
 def t_equil(h, rh, tol=0.01):
@@ -209,10 +213,10 @@ def shell_scaling(h, z, m, a, rinf, f_ref=0.05, f_lo=0.005, f_hi=0.1):
 
 
 for tag, (h, z, m, a) in soa.items():
-    rh = a["rh"]; TK = a.get("T", 290.15); ww_eq, mr = eq_water(rh, TK)
+    rh = a["rh"]; TK = a.get("T", 290.15); ww_eq, mr = eq_water(rh, TK, a["rh0"])
     rinf = h.R.iloc[-1]
     t1 = np.argmin(abs(h.t_s - 1.0)); t10 = np.argmin(abs(h.t_s - 10.0))
-    rows.append({"case": tag, "T_K": TK, "RH": rh, "xi": a["visc"], "eta_idx": a["eta_idx"], "wet": a["wet"],
+    rows.append({"case": tag, "T_K": TK, "init": a.get("init", "single"), "RH0": a["rh0"], "RH": rh, "xi": a["visc"], "eta_idx": a["eta_idx"], "wet": a["wet"],
                  "mob3": a.get("mob3", 0), "xi_w": (a.get("xi_w") if a.get("xi_w") is not None else a["visc"]) if a.get("mob3") else np.nan,
                  "R_final": h.R.iloc[-1], "R_eq_AIOMFAC": mr ** (1 / 3), "R_inf_model": rinf,
                  "fw_floor_vs_constD": ((h.R.iloc[-1] ** 3 - RCONST[rh] ** 3) / (1 - RCONST[rh] ** 3)) if rh in RCONST and round(TK) == 290 else np.nan,
@@ -351,6 +355,21 @@ profiles("soa_rh0.30_xi0", "figS_profiles_rh030_xi0.png")
 profiles("soa_rh0.30_xi1_e0_wet0", "figS_profiles_rh030_wet0.png")
 profiles("soa_rh0.30_xi1_e0_ramp60", "figS_profiles_rh030_ramp60.png", times=(1, 10, 30, 60, 100, None))
 profiles("soa_rh0.80_xi1_e0", "figS_profiles_rh080.png", times=(0.05, 0.2, 0.5, 1, 5, None))
+profiles("soa_cs0.80_rh0.30_xi1_e0_dw_mbtca", "figS_profiles_cs080.png", times=(1e-9, 0.05, 0.5, 5, 50, None))
+
+# core-shell start (RH 0.80, two-phase equilibrium) vs homogeneous start (RH 0.85), both to RH 0.30 with measured D_W
+if "soa_cs0.80_rh0.30_xi1_e0_dw_mbtca" in soa:
+    fig, ax = plt.subplots(1, 2, figsize=(9, 3.2))
+    panel_aw(ax[0], ["soa_rh0.30_xi1_e0_dw_mbtca", "soa_cs0.80_rh0.30_xi1_e0_dw_mbtca"],
+             ["homogeneous start, RH 0.85", "core–shell start, RH 0.80"], "D$_W$ Lienhard 3-MBTCA, RH → 0.30")
+    ax[0].axhline(0.01, color="#8a8984", lw=0.7, ls=":")
+    for i, t in enumerate(["soa_rh0.30_xi1_e0_dw_mbtca", "soa_cs0.80_rh0.30_xi1_e0_dw_mbtca"]):
+        h = soa[t][0]; h = h[h.t_s > 0]
+        ax[1].plot(h.t_s, h.aw_mean, color=C[i], label=["homogeneous", "core–shell"][i] + " mean")
+        ax[1].plot(h.t_s, h.aw_surf, color=C[i], lw=1.0, ls="--", label=["homogeneous", "core–shell"][i] + " surface")
+    ax[1].set_xscale("log"); ax[1].set_xlabel("t (s)"); ax[1].set_ylabel("water activity"); ax[1].legend(fontsize=7)
+    ax[1].set_title("Mean and surface a$_w$", fontsize=9)
+    plt.tight_layout(); plt.savefig(f"{FIG}/fig11_coreshell_start.png"); plt.close()
 
 # space-time map of w_MBTCA for the baseline and the high-eta0 case
 fig, ax = plt.subplots(1, 2, figsize=(9, 3.2), sharey=True)

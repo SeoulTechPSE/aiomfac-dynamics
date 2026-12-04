@@ -25,11 +25,14 @@ Results are summarised in the doc "후속 연구 1 예비 결과". This folder h
   dolfinx (these use `--implicit 0`, the explicit Rdot of m3g, as when they were run), `run_kappa.sh` interface-width
   sensitivity (kappa x0.5, x2, seed 2; fine mesh), `run_etaref.sh` eta0 runs with D*eta fixed (`--eta_ref`): the adopted convention, used in fig2/4/5,
   `run_size.sh` R0 = 1, 3, 30 um at fixed physical interface width (+ a pure-rescaling check), `run_mob3.sh`
-  three-mobility runs (water anchored at pure water: `*_m3aw*`; dW = 1: `*_m3w*`), `run_dw.sh` measured D_W(a_w).
+  three-mobility runs (water anchored at pure water: `*_m3aw*`; dW = 1: `*_m3w*`), `run_dw.sh` measured D_W(a_w),
+  `run_temp.sh` 294.15 K, `run_coreshell.sh` core-shell start (`sph1d.py --init coreshell`: two-phase equilibrium at
+  `--rh0` from the tie line of the G_ex fit and the lever rule; AS-rich core by default, `--cs_core`, `--cs_width`).
 - `wdiff.py`, `water_diffusion.py`, `results/water_diffusion/` — literature water diffusivities (Lienhard 2015,
   Price 2014/2015, Holz 2000), xi_w fits, D_W(a_w) tables at 290 K, fig8; see results/water_diffusion/README.md.
-- `analyze.py` — figures, `figures/summary.csv` (+ `summary.txt`) and `figures/scaling.csv` (both with a `T_K`
-  column; `soa294_*` runs from `run_temp.sh` use the 294 K phase table; `fig10_temperature.png`: 290 vs 294 K).
+- `analyze.py` — figures, `figures/summary.csv` (+ `summary.txt`) and `figures/scaling.csv` (both with `T_K`,
+  `init` and `RH0` columns, R_eq relative to the start state at RH0; `soa294_*` runs from `run_temp.sh` use the 294 K phase table; `fig10_temperature.png`: 290 vs 294 K; `fig11_coreshell_start.png`
+  and `figS_profiles_cs080.png`: core-shell vs homogeneous start).
   t90/t99 are log-interpolated between snapshots (`*_snap_s`: first snapshot at or below the level, as in the first
   draft, up to ~17 % high). PEG rows: onset time, previous snapshot time (= resolution), mean a_w and X at onset,
   final surface w_PEG. `scaling.csv`: tau (e-folding of f_w over 0.1-0.005) vs L^2/D_shell with D_shell from the
