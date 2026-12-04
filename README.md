@@ -28,7 +28,8 @@ Results are summarised in the doc "후속 연구 1 예비 결과". This folder h
   three-mobility runs (water anchored at pure water: `*_m3aw*`; dW = 1: `*_m3w*`), `run_dw.sh` measured D_W(a_w).
 - `wdiff.py`, `water_diffusion.py`, `results/water_diffusion/` — literature water diffusivities (Lienhard 2015,
   Price 2014/2015, Holz 2000), xi_w fits, D_W(a_w) tables at 290 K, fig8; see results/water_diffusion/README.md.
-- `analyze.py` — figures, `figures/summary.csv` (+ `summary.txt`) and `figures/scaling.csv`.
+- `analyze.py` — figures, `figures/summary.csv` (+ `summary.txt`) and `figures/scaling.csv` (both with a `T_K`
+  column; `soa294_*` runs from `run_temp.sh` use the 294 K phase table; `fig10_temperature.png`: 290 vs 294 K).
   t90/t99 are log-interpolated between snapshots (`*_snap_s`: first snapshot at or below the level, as in the first
   draft, up to ~17 % high). PEG rows: onset time, previous snapshot time (= resolution), mean a_w and X at onset,
   final surface w_PEG. `scaling.csv`: tau (e-folding of f_w over 0.1-0.005) vs L^2/D_shell with D_shell from the

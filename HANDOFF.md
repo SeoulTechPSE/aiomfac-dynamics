@@ -126,9 +126,14 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
   in w_water of 290 K, viscosity 1.3-1.6x lower (eta0 VTF 6.8e9 vs 6e10), D_W(a_w) 1.2-1.44x higher; separation RH
   MBTCA 0.8171 (290 K 0.8169), PEG-400 0.9025 (0.9016). The G_ex fit (degree 12) matches as at 290 K for RH 0.3-0.81
   (tie lines within 0.011); at RH 0.25/0.20 fsolve does not converge at either T (the 0.082 'max deviation' is that).
-- `run_temp.sh` (RH 0.85 -> 0.30, 10 um, measured D_W, D*eta fixed; --D/--Dg/--eta_ref kept at 290 K values):
-  mbtca t90 6.8 -> 4.6 s, t99 115.8 -> 85.2 s (x1.36); m5as t90 3.6 -> 2.6 s, t99 54.0 -> 44.0 s (x1.23).
-  Final R unchanged (0.8009 vs 0.8004). analyze.py reads only soa_rh* (290 K); soa294_* are compared by hand so far.
+- `sph1d.py --T` now scales the defaults D_ref = 1e-10 T/290.15 (with --eta_ref fixed, D eta/T is constant as
+  Stokes-Einstein requires) and Dg = 2.5e-5 (T/290.15)^1.75; both factors are exactly 1 at 290.15 K (20 s run
+  bitwise identical). An explicit --D/--Dg is used as given.
+- `run_temp.sh` (RH 0.85 -> 0.30, 10 um, measured D_W, D*eta fixed): mbtca t90 6.8 -> 4.5 s, t99 115.8 -> 84.8 s
+  (x1.37); m5as t90 3.6 -> 2.6 s, t99 54.0 -> 43.9 s (x1.23). Final R 0.8009 -> 0.8004. The *_D290 runs (D, Dg of
+  290 K) differ by < 0.7 %: the water mobility is the absolute D_W(a_w, T), so the speed-up comes from D_W (x1.2-1.44)
+  and the lower viscosity (x1.3-1.6), not from D_ref or Dg. analyze.py reads soa294_* (T_K column in summary.csv and
+  scaling.csv, R_eq from the phase table at T) and draws fig10_temperature.png.
 - Re-running s3_gexfit.py at 290 K does not reproduce the committed coefficients bitwise (ill-conditioned LSQ, same
   tie-line quality); the committed gex_fit_290K.npz is kept.
 

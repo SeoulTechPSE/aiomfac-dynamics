@@ -20,7 +20,7 @@ Additions for the viscous-SOA follow-up:
      (results/water_diffusion/dw_aw_290K.csv: mbtca, m5as, soa_lienhard, som_price), instead of (eta_ref/eta)^xi_w;
    * --T selects the tables of that temperature: <system>/gex_fit_<TAG>.npz, m3a_peg_as_<TAG>.csv, tables_<TAG>.npz and
      dw_aw_<TAG>.csv with TAG = round(T) K (290K for the default 290.15; make others with T_K=... s1/s2/s3 and
-     water_diffusion.py). --T also sets p_sat; --D, --Dg and --eta_ref stay as given.
+     water_diffusion.py). --T also sets p_sat and, unless given, --D (x T/290.15) and --Dg (x (T/290.15)^1.75).
 Newton with the exact Jacobian (12 coloured JVPs, block-banded LU)."""
 import argparse
 import json
@@ -48,8 +48,8 @@ def parse(argv=None):
     ap.add_argument("--rh0", type=float, default=0.92)
     ap.add_argument("--rh", type=float, default=0.80)
     ap.add_argument("--ramp_s", type=float, default=0.0, help="linear RH ramp duration (s); 0: step")
-    ap.add_argument("--D", type=float, default=1e-10)
-    ap.add_argument("--Dg", type=float, default=2.5e-5)
+    ap.add_argument("--D", type=float, default=None, help="D_ref (m2/s); default 1e-10 T/290.15 (Stokes-Einstein, D eta/T fixed)")
+    ap.add_argument("--Dg", type=float, default=None, help="water vapour diffusivity in air; default 2.5e-5 (T/290.15)^1.75")
     ap.add_argument("--rho", type=float, default=1150.0)
     ap.add_argument("--T", type=float, default=290.15, help="K; picks the <system>/*_<round(T)>K tables")
     ap.add_argument("--R0_um", type=float, default=10.0)
@@ -86,7 +86,14 @@ def parse(argv=None):
     ap.add_argument("--dW", type=float, default=1.0, help="water mobility prefactor D_W,ref/D_ref (--mob3 1)")
     ap.add_argument("--dw_model", default=None, help="column of results/water_diffusion/dw_aw_290K.csv: D_W(a_w) (--mob3 1)")
     ap.add_argument("--implicit", type=int, default=1, help="1: R(t) solved with the fields (backward Euler); 0: explicit Rdot as m3g")
-    return ap.parse_args(argv)
+    a = ap.parse_args(argv)
+    # temperature defaults (factors are exactly 1 at 290.15 K, so the 290 K runs are unchanged); with --eta_ref fixed,
+    # D_ref eta_ref / T stays constant across T as Stokes-Einstein requires. An explicit --D / --Dg is used as given.
+    if a.D is None:
+        a.D = 1e-10 * (a.T / 290.15)
+    if a.Dg is None:
+        a.Dg = 2.5e-5 * (a.T / 290.15) ** 1.75
+    return a
 
 
 class Thermo:

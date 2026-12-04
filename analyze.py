@@ -96,10 +96,19 @@ if r_s and r_c:
     plt.tight_layout(); plt.savefig(f"{FIG}/fig1_peg_3d_vs_2d.png"); plt.close()
 
 # ---------------- MBTCA/AS ----------------
-SP = pd.read_csv(os.path.join(HERE, "results/MBTCA/m3a_peg_as_290K.csv")).set_index("RH")
+_SP = {}
 
 
-def eq_water(rh):
+def phase_table(T=290.15):
+    """AIOMFAC equilibrium phases along RH at T (results/MBTCA/m3a_peg_as_<round(T)>K.csv, T_K=... s1_phases.py)"""
+    tag = f"{round(T)}K"
+    if tag not in _SP:
+        _SP[tag] = pd.read_csv(os.path.join(HERE, f"results/MBTCA/m3a_peg_as_{tag}.csv")).set_index("RH")
+    return _SP[tag]
+
+
+def eq_water(rh, T=290.15):
+    SP = phase_table(T)
     r = SP.loc[rh]
     if r.n_liquids == 2:
         mo, ma = r.org_mass_mg, r.aq_mass_mg
@@ -128,13 +137,13 @@ def skin(z, k, lim=-2.0):
 
 
 soa = {}
-for f in sorted(glob.glob(f"{RUN}/soa_rh*_hist.csv")):
+for f in sorted(glob.glob(f"{RUN}/soa*_rh*_hist.csv")):
     tag = os.path.basename(f)[:-9]
     h, z, m = load(tag)
     soa[tag] = (h, z, m, json.loads(str(z["args"])))
 RINF = {}       # end state = each run's own final radius (see the note on interface-held water in the summary)
 RCONST = {a["rh"]: h.R.iloc[-1] for tag, (h, z, m, a) in soa.items() if a["visc"] == 0 and a["ramp_s"] == 0
-          and not a.get("mob3")}
+          and not a.get("mob3") and round(a.get("T", 290.15)) == 290}
 
 
 def fw(h, rinf):
@@ -200,13 +209,13 @@ def shell_scaling(h, z, m, a, rinf, f_ref=0.05, f_lo=0.005, f_hi=0.1):
 
 
 for tag, (h, z, m, a) in soa.items():
-    rh = a["rh"]; ww_eq, mr = eq_water(rh)
+    rh = a["rh"]; TK = a.get("T", 290.15); ww_eq, mr = eq_water(rh, TK)
     rinf = h.R.iloc[-1]
     t1 = np.argmin(abs(h.t_s - 1.0)); t10 = np.argmin(abs(h.t_s - 10.0))
-    rows.append({"case": tag, "RH": rh, "xi": a["visc"], "eta_idx": a["eta_idx"], "wet": a["wet"],
+    rows.append({"case": tag, "T_K": TK, "RH": rh, "xi": a["visc"], "eta_idx": a["eta_idx"], "wet": a["wet"],
                  "mob3": a.get("mob3", 0), "xi_w": (a.get("xi_w") if a.get("xi_w") is not None else a["visc"]) if a.get("mob3") else np.nan,
                  "R_final": h.R.iloc[-1], "R_eq_AIOMFAC": mr ** (1 / 3), "R_inf_model": rinf,
-                 "fw_floor_vs_constD": ((h.R.iloc[-1] ** 3 - RCONST[rh] ** 3) / (1 - RCONST[rh] ** 3)) if rh in RCONST else np.nan,
+                 "fw_floor_vs_constD": ((h.R.iloc[-1] ** 3 - RCONST[rh] ** 3) / (1 - RCONST[rh] ** 3)) if rh in RCONST and round(TK) == 290 else np.nan,
                  "t90_s": t_frac(h, rinf, 0.10), "t99_s": t_frac(h, rinf, 0.01),
                  "t90_snap_s": t_frac(h, rinf, 0.10, snap=True), "t99_snap_s": t_frac(h, rinf, 0.01, snap=True),
                  "fw_1s": float(np.interp(1.0, h.t_s, fw(h, rinf))), "fw_10s": float(np.interp(10.0, h.t_s, fw(h, rinf))), "t_surf_s": t_equil(h.assign(aw_mean=h.aw_surf), rh),
@@ -226,7 +235,7 @@ for tag, (h, z, m, a) in soa.items():
     if a["visc"] > 0 and a["ramp_s"] == 0:
         s = shell_scaling(h, z, m, a, h.R.iloc[-1])
         if s:
-            scal.append({"case": tag, "RH": a["rh"], "xi": a["visc"], "eta_idx": a["eta_idx"], "wet": a["wet"], **s})
+            scal.append({"case": tag, "T_K": a.get("T", 290.15), "RH": a["rh"], "xi": a["visc"], "eta_idx": a["eta_idx"], "wet": a["wet"], **s})
 scal = pd.DataFrame(scal)
 scal.to_csv(f"{FIG}/scaling.csv", index=False)
 
@@ -300,6 +309,18 @@ if "soa_rh0.30_xi1_e0_dw_mbtca" in soa:
     for a_ in ax:
         a_.axhline(0.01, color="#8a8984", lw=0.7, ls=":")
     plt.tight_layout(); plt.savefig(f"{FIG}/fig9_measured_water_diffusion.png"); plt.close()
+
+# temperature: 290.15 vs 294.15 K with measured D_W (run_dw.sh, run_temp.sh; tables at each T)
+if "soa294_rh0.30_xi1_e0_dw_mbtca" in soa:
+    fig, ax = plt.subplots(1, 2, figsize=(9, 3.2))
+    for a_, d, lab in ((ax[0], "mbtca", "Lienhard 3-MBTCA"), (ax[1], "m5as", "Price 2014 M5AS")):
+        panel_aw(a_, [f"soa_rh0.30_xi1_e0_dw_{d}", f"soa294_rh0.30_xi1_e0_dw_{d}", f"soa294_rh0.30_xi1_e0_dw_{d}_D290"],
+                 ["290.15 K", "294.15 K", "294.15 K, D$_{ref}$ and D$_g$ of 290 K"], f"D$_W$ {lab}, η$_0$ VTF at T")
+        if len(a_.lines) > 2:
+            a_.lines[2].set_linestyle("--"); a_.lines[2].set_linewidth(1.2)
+            a_.legend(fontsize=7)
+        a_.axhline(0.01, color="#8a8984", lw=0.7, ls=":")
+    plt.tight_layout(); plt.savefig(f"{FIG}/fig10_temperature.png"); plt.close()
 
 
 def profiles(tag, fname, times=(0.05, 0.2, 1, 5, 20, None)):
