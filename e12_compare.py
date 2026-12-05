@@ -30,6 +30,7 @@ KW = {"mixing": "g2020"} if "mixing" in inspect.signature(organic_mixture_viscos
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 P1 = os.path.join(HERE, "..", "..", "paper_1", "notebooks")
+RUNS = os.environ.get("E12_RUNS", os.path.join("runs", "e11"))   # E11 runs read for the SIM level
 SUF = os.environ.get("E12_SUFFIX", "")    # e.g. _v130 for a run with the installed aiomfac_py 1.3.0
 OUT = os.path.join(HERE, "results", "E12"); os.makedirs(OUT, exist_ok=True)
 FIG = os.path.join(HERE, "figures", f"E12_viscosity{SUF}.png")
@@ -81,7 +82,10 @@ def table_interp(P):
 
 
 def shell(run, interp, snap=-1, wmin=0.9):   # organic shell nodes only (interfacial nodes excluded)
-    d = np.load(os.path.join(HERE, "runs", "e11", run + ".npz"), allow_pickle=True)
+    f = os.path.join(HERE, RUNS, run + ".npz")
+    if not os.path.exists(f):     # e.g. step b, not rerun: its final composition does not depend on the viscosity table
+        f = os.path.join(HERE, "runs", "e11", run + ".npz")
+    d = np.load(f, allow_pickle=True)
     idx = range(len(d["t"])) if snap is None else [snap]
     aw, l10 = [], []
     for i in idx:

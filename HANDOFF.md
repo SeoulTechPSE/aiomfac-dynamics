@@ -266,34 +266,43 @@ within 0.01 of RH (main measure); t99 from f_w with the run's own end radius (sa
   tie-line error ~0.005); R changes < 2e-5 over the last 3000 s (n 600).
 - The mean a_w of a finished run is 0.302, not 0.300 (interfacial regions); t_mean uses tol 0.01, unaffected.
 
-## Session 3h (2026-12-06): E12, viscosity of the organic-rich phase against V (branch e12)
-- `e12_compare.py` (run with T_K=294.15; it reads paper_1/notebooks/oligomer_surrogate_results.json,
-  ambient_oligomer_results.json and gervasi_supp.zip). Output results/E12/e12_levels.csv, e12_summary.json,
-  figures/E12_viscosity.png. Run with aiomfac_py 1.4.0 (`PYTHONPATH=<git archive v1.4.0>/src`); the files with suffix
-  `_v130` are the same script with the installed 1.3.0 (`E12_SUFFIX=_v130`).
+## Session 3h (2026-12-06): E12, viscosity of the organic-rich phase against V; D-I tables rebuilt with 1.4.0 (branch e12)
+- `e12_compare.py` (T_K=294.15; reads paper_1/notebooks/oligomer_surrogate_results.json, ambient_oligomer_results.json
+  and gervasi_supp.zip; `E12_RUNS` picks the E11 run folder, default runs/e11). Output results/E12/e12_levels.csv,
+  e12_summary.json, figures/E12_viscosity.png (aiomfac_py 1.4.0, tables rebuilt, E12_RUNS=runs/e11_v140). The `_v130`
+  files are the first pass: installed 1.3.0 and the old tables (kept as the record of the version offset).
 - Implementation check passes: V's method (salt-free organic-rich branch from dry, organic_mixture_viscosity G2020,
-  ML Tg, C19H28O7) re-run here with aiomfac_py 1.4.0 reproduces V's stored curve at 294.0 K to < 1e-4 log10.
-- Version mismatch found: the INSTALLED aiomfac_py 1.3.0 still has the G2020 Eq. 5 bug fixed in 1.3.1 (commit 6847643;
-  V ran from the fixed code). With 1.3.0 the same calculation is 0.05-0.08 log10 lower at RH 0.2-0.4 (0.11 at 0.6).
-  All D-I viscosity tables (results/DI03, DI05, tables_294K.npz and the m3a eta columns), hence E11, were built with
-  1.3.0. Activities are the same in both versions (same water contents). The work plan's E0 requires one release.
-- Decomposition at RH 0.2-0.4 (log10 eta, D-I minus V): version -0.05 to -0.08; 294.15 vs 294.0 K -0.015 to -0.019;
-  AS in the organic-rich phase (AIOMFAC LLE, w_AS 0.005-0.011, aquorg/aquelec mixed as the table) -0.22 to -0.40
-  (1.4.0); table interpolation at the LLE composition vs direct -0.04 to +0.03. LLE organic-rich phase minus V:
-  -0.17 to -0.37 (1.4.0), -0.24 to -0.42 (1.3.0). Water contents agree (0.027 vs 0.027 at RH 0.30): the AS effect is
-  the aquorg rule, not water uptake. So V's "organic-rich liquid approximated as salt-free" (Table 8 ambient offsets)
-  is 0.2-0.4 log10 too high where that phase holds ~1 % AS.
-- What the drying model uses: shell nodes (w_P > 0.9) of E11 step a, all snapshots, a_w 0.2-0.4: median -0.13 (DI03),
-  -0.16 (DI05) vs V (5-95 %: -0.25 to -0.11 / -0.23 to -0.14). Final states: RH 0.30 5.05 / 6.05 (V 5.20 / 6.21),
-  RH 0.50 3.37 / 4.10 (V 3.56 / 4.29). The model sits between salt-free and AIOMFAC LLE because the G_ex fit tie line
-  puts less AS in the shell (w_AS 0.0033 vs 0.0079 at RH 0.30, the known tie-line error ~0.005).
-- Context: all of this is small against V's own chamber MAE (1.35-1.64 at f_d 0.3-0.5), the chamber data above
-  every curve at RH 0.25-0.55 (V), and the Tg shifts of E14 (+-16 K ~ 1-2 log10). E11 found that a 1-log10 change
-  (f_d 0.3 -> 0.5) moves t_mean by 8-12 %, so the version offset (~0.06) should move it < 1 %. V's ambient result:
-  the f_d that matches the site median at its median RH is 0.31 (Seoul, RH 0.34), 0.42 (Beijing, 0.32), 0.56 (Ansan,
-  0.30); the D-I bracket 0.3-0.5 spans Seoul and Beijing.
-- Open: rebuild the D-I viscosity tables (s2_tables.py viscosity part, s1_phases.py eta columns) with a fixed
-  release >= 1.3.1 and confirm on E11 step a (both f_d, Lienhard) that t_mean changes < 1 %.
+  ML Tg, C19H28O7) re-run here with 1.4.0 reproduces V's stored curve at 294.0 K to < 1e-4 log10.
+- Version mismatch found and fixed: the INSTALLED aiomfac_py is 1.3.0, which still has the G2020 Eq. 5 bug fixed in
+  1.3.1 (commit 6847643; V ran from the fixed code). The D-I tables were built with it. Rebuilt with 1.4.0 (`git archive
+  v1.4.0` of the local aiomfac-python clone, used through PYTHONPATH; the installed package is unchanged):
+  `T_K=294.15 PYTHONPATH=<v1.4.0>/src SOA=DI0x python3 s1_phases.py && ... s2_tables.py` (s2 now stores `aiomfac_py`
+  in tables_294K.npz). Activities, mu_P, mu_S, g identical to 2e-13, so gex_fit, g3, sigma_num are unchanged and were
+  not rebuilt. The viscosity grid rises by +0.18 (DI03) / +0.22 (DI05) log10 median, at most 0.34 / 0.40; m3a
+  organic-rich phase by at most 0.17 / 0.20 (largest at high RH), 0.05-0.07 at RH 0.2-0.4.
+- E11 recheck (runs/e11_v140: step a, both f_d, both D_W, rebuilt tables): interpolated t_mean -0.04 to -0.30 %, t99 at a
+  common end radius +0.01 to +0.10 %, R_end within 6e-5. E11's numbers stand; the other runs in runs/e11 were made with
+  the 1.3.0 tables and are not redone.
+- Note on t_mean in e11_summary.py: it is the first SNAPSHOT after the last excursion beyond RH +- 0.01 (no
+  interpolation), so it moves in snapshot steps: e.g. DI03 Price 161.4 -> 156.1 s (-3.3 %) between the two table
+  versions is a straddle of one snapshot; interpolated, 155.9 -> 155.8 s. The interpolated values are 2-3 % below the
+  reported ones for the Lienhard runs (4856 vs 4953 s), i.e. the snapshot spacing (nsnap 240, log) is ~2 % there.
+- Decomposition at RH 0.2-0.4 (log10 eta, D-I minus V, all 1.4.0): 294.15 vs 294.0 K -0.015 to -0.019; AS in the
+  organic-rich phase (AIOMFAC LLE, w_AS 0.005-0.011, aquorg/aquelec mixed as the table) -0.15 to -0.35; table
+  interpolation at the LLE composition -0.04 to +0.03. LLE organic-rich phase minus V: -0.17 to -0.37. Water contents
+  agree (0.027 vs 0.027 at RH 0.30): the AS effect is the aquorg rule, not water uptake. So V's "organic-rich liquid
+  approximated as salt-free" (Table 8 ambient offsets) is 0.15-0.35 log10 too high where that phase holds ~1 % AS.
+- What the drying model uses: shell nodes (w_P > 0.9) of E11 step a (e11_v140), all snapshots, a_w 0.2-0.4: median
+  -0.07 (DI03), -0.10 (DI05) vs V (5-95 %: -0.19 to -0.05 / -0.16 to -0.08). Final states: RH 0.30 5.11 / 6.10
+  (V 5.20 / 6.21), RH 0.50 3.46 / 4.20 (V 3.56 / 4.29; step b composition from runs/e11). The model sits between
+  salt-free and AIOMFAC LLE because the G_ex fit tie line puts less AS in the shell (w_AS 0.0033 vs 0.0079 at RH 0.30,
+  the known tie-line error ~0.005).
+- Context: all of this is small against V's own chamber MAE (1.35-1.64 at f_d 0.3-0.5), the chamber data above every
+  curve at RH 0.25-0.55 (V), and the Tg shifts of E14 (+-16 K ~ 1-2 log10). V's ambient result: the f_d that matches
+  the site median at its median RH is 0.31 (Seoul, RH 0.34), 0.42 (Beijing, 0.32), 0.56 (Ansan, 0.30); the D-I
+  bracket 0.3-0.5 spans Seoul and Beijing.
+- Open: the MBTCA tables (results/MBTCA, 290 and 294 K; E15) were also built with 1.3.0. Pin aiomfac_py >= 1.3.1 in the
+  environment (E0) before E14/E15.
 
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
