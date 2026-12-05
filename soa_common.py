@@ -8,8 +8,9 @@ SOA (environment) selects the organic:
                                       between the phases; proxy_srh.py, g3_check.py)
 For a pseudo-component the per-kg exchange potential is mu_P = sum_k Y_k ln a_k / M_k - ln a_w / M_w (the derivative
 of g along the fixed-ratio direction), and M_ORG is the number-average molar mass 1 / sum_k (Y_k / M_k).
-Pure-organic viscosities: VTF with the Derieux et al. 2018 Tg of each compound (stand-in for the V predictions);
-the organic mixing inside the phase is AIOMFAC-VISC's own."""
+Pure-organic viscosities: VTF with Tg of each compound: one compound Derieux et al. 2018 (as follow-up 1); D-I proxy the
+ML Tg of V (aiomfac_py.tgml_armeli, pinonic 267.8, pinic 271.0, dimer 329.7 K). Organic mixing inside the phase is
+AIOMFAC-VISC's G2020 (as V)."""
 import os, re
 import numpy as np
 from aiomfac_py import ActivityModel, Component
@@ -23,7 +24,9 @@ SMILES_DB = {"MBTCA": "OC(=O)CC(C(=O)O)C(C)(C(=O)O)C",
              "terpenylic": "OC(=O)C1(C)CCC(=O)C1CC(=O)O",
              "pinonic": "CC(=O)C1CC(CC(=O)O)C1(C)C",
              "pinic": "CC1(C)C(CC(=O)O)CC1C(=O)O",
-             "dimer": "CC1(C)C(CC(=O)O)CC1C(=O)OCC(=O)C2CC(CC(=O)O)C2(C)C"}   # pinic acid ester of 10-hydroxypinonic acid
+             # pinonyl-pinyl ester C19H28O7 exactly as V (paper_1 nb13/14): the CH2-COOH arm of pinic acid esterified with
+             # 10-hydroxypinonic acid. (Sessions 3c-3e used the ring-COOH ester, same formula, one CH2/CH swapped.)
+             "dimer": "CC1(C)C(CC1C(=O)O)CC(=O)OCC(=O)C1CC(CC(=O)O)C1(C)C"}
 CAND = {"MBTCA": {"MBTCA": 1.0}, "DTAA": {"DTAA": 1.0}, "terpenylic": {"terpenylic": 1.0},
         "DI03": {"pinonic": 0.35, "pinic": 0.35, "dimer": 0.30},
         "DI05": {"pinonic": 0.25, "pinic": 0.25, "dimer": 0.50}}
@@ -55,7 +58,15 @@ NORG = len(ORGS)
 WATER = Component(1, "Water", ((16, 1),))
 AS = Component(2 + NORG, "AS", ((204, 2), (261, 1)))
 MODEL = ActivityModel([WATER, *ORGS, AS])
-TGS = np.array([predict_tg_derieux2018(*f[1:]) for f in _F])
+if NORG == 1:
+    TGS = np.array([predict_tg_derieux2018(*f[1:]) for f in _F])
+else:
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")                      # sklearn version note when unpickling the ML model
+        from aiomfac_py.tgml_armeli import predict_tg_ml_smiles
+        TGS = np.array([predict_tg_ml_smiles(SMILES_DB[k]).tg_K for k in ORG_NAMES])
+TG_SOURCE = "Derieux 2018" if NORG == 1 else "ML (V)"
 TG = float(TGS[0]) if NORG == 1 else None
 ETA0 = float(os.environ.get("ETA0", pure_organic_viscosity_vtf(T, TGS[0]))) if NORG == 1 else None
 

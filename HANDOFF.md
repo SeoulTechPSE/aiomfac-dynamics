@@ -212,6 +212,19 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
 - What 0.92 gives up: the water lost between 0.95 and 0.92 (mostly from the AS-rich core, w_w 0.83 -> 0.76) is
   outside the run; a lab experiment starting at 0.95 would see it. The DI03 0.95 sensitivity run covers this.
 
+## Session 3f (2026-12-05): Tg of V and the dimer of V, then E11 (branch v-tg)
+- V = paper_1 (SOA viscosity pipeline), notebooks 13/14: Tg from the ML predictor (aiomfac_py.tgml_armeli,
+  predict_tg_ml_smiles): pinonic 267.8, pinic 271.0, pinonyl-pinyl ester C19H28O7 329.7 K (Derieux stand-ins were
+  249.1, 262.5, 329.5). soa_common.py now uses these for the D-I proxy (one-compound proxies keep Derieux, so MBTCA
+  is unchanged). Organic mixing is G2020 in both (aquorg_viscosity calls organic_mixture_viscosity).
+- The dimer SMILES is now V's: the CH2-COOH arm of pinic acid esterified (Sessions 3c-3e esterified the ring COOH;
+  same formula, AIOMFAC groups differ by one CH2 <-> CH). Phase compositions change by < 5e-4, G3 unchanged
+  (RH 0.92: ratio change 2.9 % / 3.6 %, f_aq 1.8 % / 1.4 %; tie-line 0.0047 / 0.0034), sigma_num 0.0507 / 0.0529.
+- Viscosity (dTg 0 set): log10 eta up by 0.20 (median), at most 1.4 (organic-rich, monomer-dominated compositions).
+- runs/di0*_hold09*/smoke* (Sessions 3d-3e) use the old Tg and dimer; the E11 runs (runs/e11) use the new tables.
+- E11: run_e11.sh (23 runs: cases a/b/c6/c60/c600 x f_d x D_W, 0.95 start sensitivity, n 1200 grid check),
+  e11_summary.py -> results/E11/summary.csv, figures/E11_*.png.
+
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
 - [x] eta_ref convention: D*eta fixed (eta_ref 0.0086 Pa s) adopted 2026-10-20. Use `--eta_ref 0.008603994797084933`
