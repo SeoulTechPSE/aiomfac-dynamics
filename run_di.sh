@@ -15,3 +15,10 @@ done
 B="--system results/DI03 --T 294.15 --rh_ref 0.75 --init coreshell --wet 0 --n 600 --grade 10 --dtmax 2 --nsnap 6 --wmin 1e-6 --lfloor 1e-7 --visc 1 --mob3 1 --eta_ref 0.008603994797084933 --dw_model soa_lienhard --rh0 0.95"
 [ -f runs/di03_hold095_meta.json ] || python3 sph1d.py $B --rh 0.95 --tend_s 20 --tag di03_hold095 > runs/di03_hold095.log 2>&1
 [ -f runs/di03_smoke_meta.json ] || python3 sph1d.py $B --rh 0.30 --tend_s 30 --tag di03_smoke > runs/di03_smoke.log 2>&1
+# E11 start RH decided as 0.92 (HANDOFF Session 3e): highest RH where gate G3 passes for both f_d with margin.
+# The 0.95 runs above are kept as the start-RH sensitivity case (DI03 only; DI05 fails G3 at 0.95, ratio change 10.4 %).
+for P in DI03 DI05; do
+  p=$(echo $P | tr A-Z a-z); B92="${B/DI03/$P}"; B92="${B92/--rh0 0.95/--rh0 0.92}"
+  [ -f runs/${p}_hold092_meta.json ] || python3 sph1d.py $B92 --rh 0.92 --tend_s 20 --tag ${p}_hold092 > runs/${p}_hold092.log 2>&1
+  [ -f runs/${p}_smoke092_meta.json ] || python3 sph1d.py $B92 --rh 0.30 --tend_s 30 --tag ${p}_smoke092 > runs/${p}_smoke092.log 2>&1
+done

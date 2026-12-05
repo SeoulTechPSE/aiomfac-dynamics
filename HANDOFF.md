@@ -192,6 +192,26 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
 - For E11: the pseudo-component is valid up to RH ~0.92-0.95; decide between a 0.95 start (5 % organic in the core
   neglected) and 0.92. Tg from V instead of Derieux; H = 0; thin shell needs n >= 600 and cs_width <= 0.02.
 
+## Session 3e (2026-12-05): E11 start RH = 0.92, branch e11-start
+- Decision: E11 starts from the core-shell equilibrium at RH 0.92 (cases become 0.92 -> 0.30, 0.92 -> 0.50, ramp
+  0.92 -> 0.30); the 0.95 start is kept as a sensitivity case for DI03 only.
+- Why, against the plan's gate G3 (water mass fraction <= 0.01, organic ratio change <= 10 %, same number of phases):
+  | RH   | proxy | dw_w org / aq phase | ratio change | organic in AS phase |
+  | 0.95 | DI03  | 0.0032 / 0.0027     | 8.0 %        | 5.3 %               |
+  | 0.95 | DI05  | 0.0029 / 0.0026     | 10.4 % fail  | 4.0 %               |
+  | 0.92 | DI03  | 0.0013 / 0.0010     | 2.9 %        | 1.8 %               |
+  | 0.92 | DI05  | 0.0013 / 0.0011     | 3.6 %        | 1.4 %               |
+  0.92 is the highest RH where both f_d pass with margin; at 0.95 DI03 passes narrowly and DI05 fails, so the f_d
+  comparison of E11/E14 would mix a model error into the f_d effect. ln a_w error at the start: 0.003 (0.92) vs 0.009.
+- Gate G2 still holds: the proxy is two-phase at 0.92 too, so the start is core-shell (shell 7.9 % of R, X_c 0.921,
+  vs 5.6 % at 0.95: easier on the grid).
+- Test runs (n 600, --wet 0, Lienhard SOA D_W): hold 20 s at 0.92 stays put (R drift < 2e-4 vs 1.3e-3 at 0.95;
+  surface a_w settles to 0.9200). Step 0.92 -> 0.30 at 30 s: DI03 R 0.818, mean a_w 0.652, centre 0.675; DI05
+  R 0.821, mean 0.660, centre 0.682 (water held behind the shell as from 0.95: DI03 0.95 start mean 0.638 at 30 s).
+  Mass error <= 4e-7. Compare starts by t_mean (mean a_w within 0.01), not t99 (f_w normalisation depends on rh0).
+- What 0.92 gives up: the water lost between 0.95 and 0.92 (mostly from the AS-rich core, w_w 0.83 -> 0.76) is
+  outside the run; a lab experiment starting at 0.95 would see it. The DI03 0.95 sensitivity run covers this.
+
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
 - [x] eta_ref convention: D*eta fixed (eta_ref 0.0086 Pa s) adopted 2026-10-20. Use `--eta_ref 0.008603994797084933`
