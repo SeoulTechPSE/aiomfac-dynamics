@@ -104,9 +104,10 @@ tab = {"a_w": ag,
 vws = kap * np.clip(ag, 0, 0.999) / (1 - np.clip(ag, 0, 0.999))
 xs = (vws * 1000 / MW) / (vws * 1000 / MW + rho_s / M_s)
 tab["soa_lienhard"] = np.minimum(wdiff.lienhard("alpha-pinene SOA", T, xs), Dp)
-tab["som_price"] = np.minimum(100 * tab["soa_lienhard"], Dp)
+tab["som_price"] = np.minimum(100 * tab["soa_lienhard"], Dp)          # follow-up 1 bracket ("~x100", kept for its runs)
+tab["som_price15"] = np.minimum(wdiff.price2015(ag, T), Dp)           # Price 2015 ESI Vignes fit (E10, E11 upper bound)
 tab["a_w"][-1] = 1.0
-for k_ in ("mbtca", "m5as", "soa_lienhard", "som_price"):
+for k_ in ("mbtca", "m5as", "soa_lienhard", "som_price", "som_price15"):
     tab[k_][-1] = Dp
 pd.DataFrame(tab).to_csv(os.path.join(OUT, f"dw_aw_{TAG}.csv"), index=False)
 

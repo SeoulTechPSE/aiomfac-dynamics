@@ -5,6 +5,7 @@ water mobility of the three-mobility model (sph1d.py --mob3 1). Sources and vali
   water_viscosity(T)                Vogel equation for liquid water (1.08e-3 Pa s at 290 K)
   lienhard(system, T, x_w)          Lienhard et al. 2015 (ACP 15, 13599), EDB, modified Vignes in the water MOLE fraction
   price2014(system, a_w, T)         Price et al. 2014 (ACP 14, 3817), Raman isotope tracer at 296.65 K, cubic in a_w
+  price2015(a_w, T)                 Price et al. 2015 (Chem. Sci. 6, 4876), a-pinene SOM, Vignes fit of ESI Table S1
 """
 import numpy as np
 
@@ -73,3 +74,22 @@ def price2014(system, a_w, T=None, E_dry=65.0e3):
     E_w = R * np.log(pure_water(T_PRICE2014) / pure_water(T)) / (1 / T - 1 / T_PRICE2014)
     E = (1 - aw) * E_dry + aw * E_w
     return D * np.exp(-E / R * (1 / T - 1 / T_PRICE2014))
+
+
+# Price et al. 2015, ESI Eq. 3-6 and Table S1 (alpha-pinene SOM, Raman isotope tracer, data 243-280 K, a_w 0.14-0.78):
+# D = D_w0(T)^(x_w alpha) D_SOM(T)^(1 - x_w alpha), log10 D_SOM = -(A + B/(T - T0)), ln alpha = (1-x_w)^2 [C + 3D - 4D(1-x_w)],
+# C = p + q T_a, D = r + s T_a, T_a = min(T, T_cutoff); x_w from a_w by kappa-Koehler with kappa 0.1, M_SOM 180 g/mol,
+# rho_SOM 1.2 g/cm3 (as in the paper). D_w0: Holz (the paper: Smith and Kay 1999); with it the fit reproduces the
+# "parameterisation" column of ESI Table S2 within 0.07 in log10 D. Above 280 K this is an extrapolation of the fit.
+PRICE2015 = dict(p=-13.0, q=0.043, r=-10.5, s=0.035, Tcut=230.0, A=7.4, B=650.0, T0=165.0, kappa=0.1, M=0.180, rho=1200.0)
+
+
+def price2015(a_w, T):
+    c = PRICE2015
+    aw = np.clip(np.asarray(a_w, float), 1e-12, 1.0)
+    xw = 1.0 / (0.01801528 / c["M"] * c["rho"] / 1000.0 * (1 - aw) / (c["kappa"] * aw) + 1.0)
+    Ta = min(T, c["Tcut"])
+    C, D = c["p"] + c["q"] * Ta, c["r"] + c["s"] * Ta
+    xa = xw * np.exp((1 - xw) ** 2 * (C + 3 * D - 4 * D * (1 - xw)))
+    Dsom = 10 ** (-(c["A"] + c["B"] / (T - c["T0"])))
+    return pure_water(T) ** xa * Dsom ** (1 - xa)

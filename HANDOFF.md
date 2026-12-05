@@ -222,8 +222,19 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
   (RH 0.92: ratio change 2.9 % / 3.6 %, f_aq 1.8 % / 1.4 %; tie-line 0.0047 / 0.0034), sigma_num 0.0507 / 0.0529.
 - Viscosity (dTg 0 set): log10 eta up by 0.20 (median), at most 1.4 (organic-rich, monomer-dominated compositions).
 - runs/di0*_hold09*/smoke* (Sessions 3d-3e) use the old Tg and dimer; the E11 runs (runs/e11) use the new tables.
-- E11: run_e11.sh (23 runs: cases a/b/c6/c60/c600 x f_d x D_W, 0.95 start sensitivity, n 1200 grid check),
-  e11_summary.py -> results/E11/summary.csv, figures/E11_*.png.
+- E10 (Price 2015 SOM): the ESI (Chem. Sci. 6, 4876, c5sc00685f1, downloaded by hand; not in the repository) gives the
+  full Vignes fit (Eq. 3-6, Table S1: p -13, q 0.043, r -10.5, s 0.035, T_cutoff 230 K, A 7.4, B 650, T0 165 K; x_w by
+  kappa-Koehler, kappa 0.1, M 180 g/mol, rho 1.2 g/cm3). wdiff.price2015 reproduces the "parameterisation" column of
+  Table S2 (26 points, 243-280 K) within 0.07 log10. New column som_price15 in dw_aw_*.csv (som_price, the x100
+  bracket, kept for the follow-up 1 runs). At 294 K it is 1.2x the x100 bracket at a_w 0, but 0.02-0.05x at
+  a_w 0.6-0.8: the upper bound lies 100x above Lienhard SOA only when dry and ~2x above it for a_w >= 0.7. 294 K is
+  an extrapolation of the fit (data to 280 K).
+- Solver: with the V Tg the step 0.92 -> 0.30 collapsed at t ~ 1.6 ms (Newton 2-cycle at the surface node). Cause:
+  Thermo.gex floors w_AS by max(s, 1e-4), so dG_ex/ds = 0 at the dried surface (w_AS ~ 5e-5). New option
+  --s_floor smooth (0.5 (s + sqrt(s^2 + 4e-8))); default hard, so earlier runs are unchanged. The 30 s step test then
+  runs with no rejected steps (R 0.818, mean a_w 0.654 at 30 s).
+- E11: run_e11.sh (23 runs: cases a/b/c6/c60/c600 x f_d x D_W (soa_lienhard, som_price15), 0.95 start sensitivity,
+  n 1200 grid check; --s_floor smooth), e11_summary.py -> results/E11/summary.csv, figures/E11_*.png.
 
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2

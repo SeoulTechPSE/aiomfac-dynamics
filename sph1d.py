@@ -17,7 +17,7 @@ Additions for the viscous-SOA follow-up:
          Lambda_ij = m_i delta_ij - (m_i w_j + w_i m_j) + w_i w_j (m_P + m_S + m_W),   i, j in {P, S}
      so water has its own mobility (default --mob3 0: the diagonal L_i = M_i w_i (1 - w_i) of m3g);
      --dw_model <name>: water mobility m_W = M_W w_W D_W(a_w)/D_ref from a measured D_W(a_w) at the local water activity
-     (results/water_diffusion/dw_aw_290K.csv: mbtca, m5as, soa_lienhard, som_price), instead of (eta_ref/eta)^xi_w;
+     (results/water_diffusion/dw_aw_290K.csv: mbtca, m5as, soa_lienhard, som_price, som_price15), instead of (eta_ref/eta)^xi_w;
    * --init coreshell: start from the two-phase --rh0 equilibrium (tie line of the fitted g, lever rule, AS-rich core
      and organic shell by default, --cs_core, --cs_width) instead of a homogeneous single-phase state;
    * --T selects the tables of that temperature: <system>/gex_fit_<TAG>.npz, m3a_peg_as_<TAG>.csv, tables_<TAG>.npz and
@@ -91,6 +91,7 @@ def parse(argv=None):
     ap.add_argument("--xi_w", type=float, default=None, help="water exponent of (eta_ref/eta)^xi_w (default: --visc)")
     ap.add_argument("--dW", type=float, default=1.0, help="water mobility prefactor D_W,ref/D_ref (--mob3 1)")
     ap.add_argument("--dw_model", default=None, help="column of results/water_diffusion/dw_aw_290K.csv: D_W(a_w) (--mob3 1)")
+    ap.add_argument("--s_floor", default="hard", choices=("hard", "smooth"), help="w_AS floor in G_ex: max(s, 1e-4) or smooth")
     ap.add_argument("--implicit", type=int, default=1, help="1: R(t) solved with the fields (backward Euler); 0: explicit Rdot as m3g")
     a = ap.parse_args(argv)
     # temperature defaults (factors are exactly 1 at 290.15 K, so the 290 K runs are unchanged); with --eta_ref fixed,
@@ -128,6 +129,7 @@ class Thermo:
                 assert abs(float(GF["T"]) - a.T) < 0.5, f"gex fit is for {float(GF['T'])} K, --T {a.T}"
             f = os.path.join(a.system, "sigma_num.json")
             self.sigma_num = json.load(open(f))["sigma_num"] if os.path.exists(f) else None
+        self.s_floor = a.s_floor
         self.c0 = float(GF["c0"]) if "c0" in GF else 0.0     # G_ex constant 1/M_W (fits from s3_gexfit.py after 2026-12-05)
         self.c = jnp.array(GF["coef"], float)
         self.i = jnp.array(GF["i"], float)
@@ -141,7 +143,13 @@ class Thermo:
         return f
 
     def gex(self, p, s):
-        s = jnp.maximum(s, 1e-4)
+        # floor of w_AS inside G_ex (the s^(j+1/2) terms): hard max (default, all runs before E11) or a smooth floor with
+        # the same scale. The hard one has a zero ds-derivative below 1e-4, and Newton cycles once the surface of a
+        # D-I particle dries to w_AS < 1e-4 (E11 with the V Tg); the smooth one keeps the potential differentiable.
+        if self.s_floor == "smooth":
+            s = 0.5 * (s + jnp.sqrt(s * s + 4e-8))
+        else:
+            s = jnp.maximum(s, 1e-4)
         return jnp.sum(self.c * p[..., None] ** self.i * s[..., None] ** self.e, axis=-1)
 
     def g_full(self, p, s):
