@@ -236,6 +236,36 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
 - E11: run_e11.sh (23 runs: cases a/b/c6/c60/c600 x f_d x D_W (soa_lienhard, som_price15), 0.95 start sensitivity,
   n 1200 grid check; --s_floor smooth), e11_summary.py -> results/E11/summary.csv, figures/E11_*.png.
 
+## Session 3g (2026-12-05): E11 results (runs/e11, results/E11/summary.csv, figures/E11_*.png)
+10 um, 294.15 K, core-shell start at RH 0.92, H = 0, V Tg, G2020, three-mobility, --s_floor smooth. t_mean = mean a_w
+within 0.01 of RH (main measure); t99 from f_w with the run's own end radius (same rh0 only).
+  t_mean (s)          Lienhard SOA (lower D_W)   Price 2015 SOM (upper D_W)
+  step 0.92 -> 0.30   4953 (f_d 0.3) / 5557 (0.5)   161 / 174
+  step 0.92 -> 0.50    728 / 787                     91 / 99
+  ramp 6 s -> 0.30    4954 / 5556 (= step)          161 / 175
+  ramp 60 s           4974 / 5583                    193 / 207
+  ramp 600 s          5403 / 5833                    662 / 688   (ramp-limited: equilibrium ~60-90 s after the ramp)
+  start 0.95 -> 0.30  4085 (f_d 0.3)                 129
+  t99, step to 0.30:  3072 / 3433                    116 / 128
+- The D_W bracket dominates: x30 in t_mean. f_d 0.3 -> 0.5 adds 8 % (Price) to 12 % (Lienhard) although the lowest
+  organic mobility drops by 10x (log fac min -7.2 -> -8.1): the water flux through the shell follows D_W(a_w), which does
+  not depend on f_d (the circularity of E14, review item 3).
+- Water trapping: the surface a_w reaches RH + 0.01 within ~1 s in every step run; the mean lags by 2-4 decades.
+  Excess mean water mass fraction at 100 s: 0.15 (Lienhard) vs 0.02 (Price); at 1000 s 0.05 vs 0.002.
+- Structure: one core-shell interface throughout (AS-rich core, organic shell, layers 1); the core shrinks
+  (r/R0 0.92 -> 0.63 by 1000 s); the a_w gradient sits entirely in the shell, the core is uniform (E11_profiles.png).
+  No secondary phase separation in the core (unlike MBTCA). The a_w spike at the core-shell interface is the
+  Cahn-Hilliard gradient term (interface artefact, width ~kappa).
+- Start 0.95 is faster only because R0 = 10 um is the WET start radius: less dry mass, end radius 0.675 vs 0.750, and
+  (0.675/0.750)^2 = 0.81 matches the 0.82 (Lienhard) and 0.80 (Price) ratios of t_mean. Compare starts at equal dry
+  size if needed.
+- Checks: mass error <= 6.5e-7 (<= 1e-6); dtmax 8 vs 2 (runs/e11/tend5000, up to 5000 s) R and mean a_w within 2e-4;
+  grid n 600 -> 1200: t_mean 4953 -> 4951 s, t99 3072 -> 3149 s (+2.5 %, above the 1 % criterion) but with a common end
+  radius both give 3149 s: the grids differ in the END state (finer grid holds less interfacial water, R_end lower by
+  1.7e-4), not in the drying path. R_end/R_eq(AIOMFAC) - 1 = 0.43-0.49 % in every run: the model's own equilibrium (fit
+  tie-line error ~0.005); R changes < 2e-5 over the last 3000 s (n 600).
+- The mean a_w of a finished run is 0.302, not 0.300 (interfacial regions); t_mean uses tol 0.01, unaffected.
+
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
 - [x] eta_ref convention: D*eta fixed (eta_ref 0.0086 Pa s) adopted 2026-10-20. Use `--eta_ref 0.008603994797084933`

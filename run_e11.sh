@@ -13,26 +13,29 @@ OUT=runs/e11; mkdir -p $OUT
 JOBS=${JOBS:-4}
 COMMON="--T 294.15 --rh_ref 0.75 --init coreshell --wet 0 --grade 10 --dtmax 2 --nsnap 240 --wmin 1e-6 --lfloor 1e-7 \
  --visc 1 --mob3 1 --eta_ref 0.008603994797084933 --s_floor smooth --out $OUT --quiet"
-tend() { [ "$1" = soa_lienhard ] && echo 5000 || echo 3000; }
+# Lienhard (slow) step/ramp runs need ~12000 s to reach the final state (decay time ~2100 s); they use dtmax 8 there
+# (checked against dtmax 2 up to 5000 s: runs/e11/tend5000). Case b (to RH 0.50) is done by 5000 s.
+tend() { [ "$1" = soa_lienhard ] && { [ "$2" = b ] && echo 5000 || echo 12000; } || echo 3000; }
+dtx() { [ "$1" = soa_lienhard ] && [ "$2" != b ] && echo "--dtmax 8" || echo ""; }
 short() { [ "$1" = soa_lienhard ] && echo lien || echo price; }
 list() {
   for case in a b c6 c60 c600; do
     for P in DI03 DI05; do
       for dw in soa_lienhard som_price15; do
-        p=$(echo $P | tr A-Z a-z); te=$(tend $dw); n=600
+        p=$(echo $P | tr A-Z a-z); te=$(tend $dw $case); n=600
         case $case in
           a) args="--rh0 0.92 --rh 0.30" ;;
           b) args="--rh0 0.92 --rh 0.50" ;;
           c*) r=${case#c}; args="--rh0 0.92 --rh 0.30 --ramp_s $r"; te=$((te + r)) ;;
         esac
-        echo "e11_${p}_$(short $dw)_$case|--system results/$P --dw_model $dw --n $n --tend_s $te $args"
+        echo "e11_${p}_$(short $dw)_$case|--system results/$P --dw_model $dw --n $n --tend_s $te $args $(dtx $dw $case)"
       done
     done
   done
   for dw in soa_lienhard som_price15; do
-    echo "e11_di03_$(short $dw)_a095|--system results/DI03 --dw_model $dw --n 600 --tend_s $(tend $dw) --rh0 0.95 --rh 0.30"
+    echo "e11_di03_$(short $dw)_a095|--system results/DI03 --dw_model $dw --n 600 --tend_s $(tend $dw a) --rh0 0.95 --rh 0.30 $(dtx $dw a)"
   done
-  echo "e11_di03_lien_a_n1200|--system results/DI03 --dw_model soa_lienhard --n 1200 --tend_s 5000 --rh0 0.92 --rh 0.30"
+  echo "e11_di03_lien_a_n1200|--system results/DI03 --dw_model soa_lienhard --n 1200 --tend_s 12000 --rh0 0.92 --rh 0.30 --dtmax 8"
 }
 run_one() {
   tag=${1%%|*}; args=${1#*|}

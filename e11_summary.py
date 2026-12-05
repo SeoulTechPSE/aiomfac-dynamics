@@ -116,9 +116,14 @@ if {"e11_di03_lien_a", "e11_di03_lien_a_n1200"} <= set(g.index):
     m1, m2 = g.loc["e11_di03_lien_a", "t_mean_s"], g.loc["e11_di03_lien_a_n1200", "t_mean_s"]
     print(f"grid check (n 600 -> 1200): t99 {t1:.4g} -> {t2:.4g} s ({(t2 / t1 - 1) * 100:+.2f} %, <= 1 %); "
           f"t_mean {m1:.4g} -> {m2:.4g} s")
+    # the two grids end at slightly different radii (interfacial water: R_end differs by ~2e-4); with a common end
+    # radius the trajectories give the same t99, i.e. the difference is in the end state, not in the drying path
+    rc = runs["e11_di03_lien_a_n1200"][0].R.iloc[-1]
+    c1, c2 = (t_frac(runs[k][0], rc, 0.01) for k in ("e11_di03_lien_a", "e11_di03_lien_a_n1200"))
+    print(f"  with the common end radius {rc:.6f}: t99 {c1:.4g} -> {c2:.4g} s ({(c2 / c1 - 1) * 100:+.2f} %)")
 
 # ---- figures ----
-LBL = {"soa_lienhard": "Lienhard SOA (lower D_W)", "som_price": "Price SOM (upper D_W)"}
+LBL = {"soa_lienhard": "Lienhard SOA (lower D_W)", "som_price": "Price SOM x100", "som_price15": "Price 2015 SOM (upper D_W)"}
 fig, ax = plt.subplots(2, 2, figsize=(8.6, 6.0), sharex="col")
 for j, case in enumerate(("a", "b")):
     k = 0
@@ -150,7 +155,7 @@ for j, dw in enumerate(("lien", "price")):
             h = runs[tag][0]
             ax[j].semilogx(h.t_s[1:], h.aw_mean[1:], color=C[i], label="step" if case == "a" else f"ramp {case[1:]} s")
             ax[j].semilogx(h.t_s[1:], h.RH[1:], ":", color=C[i], lw=0.8)
-    ax[j].set_title(f"f_d 0.3, {LBL['soa_lienhard' if dw == 'lien' else 'som_price']}"); ax[j].set_xlabel("t (s)")
+    ax[j].set_title(f"f_d 0.3, {LBL['soa_lienhard' if dw == 'lien' else 'som_price15']}"); ax[j].set_xlabel("t (s)")
 ax[0].set_ylabel("mean a_w (solid), RH (dotted)"); ax[0].legend(fontsize=7)
 fig.tight_layout(); fig.savefig(f"{FIG}/E11_ramps.png"); plt.close(fig)
 
