@@ -301,8 +301,11 @@ within 0.01 of RH (main measure); t99 from f_w with the run's own end radius (sa
   curve at RH 0.25-0.55 (V), and the Tg shifts of E14 (+-16 K ~ 1-2 log10). V's ambient result: the f_d that matches
   the site median at its median RH is 0.31 (Seoul, RH 0.34), 0.42 (Beijing, 0.32), 0.56 (Ansan, 0.30); the D-I
   bracket 0.3-0.5 spans Seoul and Beijing.
-- Open: the MBTCA tables (results/MBTCA, 290 and 294 K; E15) were also built with 1.3.0. Pin aiomfac_py >= 1.3.1 in the
-  environment (E0) before E14/E15.
+- 2026-12-06: aiomfac_py 1.4.0 INSTALLED in /opt/miniconda3 (`pip install --no-deps --no-build-isolation` of `git archive
+  v1.4.0`, tag b0603fd of the local aiomfac-python clone; replaces 1.3.0). No PYTHONPATH needed any more. Check:
+  e12_compare.py with the installed package reproduces results/E12/e12_levels.csv exactly (max diff 0).
+- Open: the MBTCA tables (results/MBTCA, 290 and 294 K; E15) were built with 1.3.0. Rebuild them with the installed
+  1.4.0 before E15 (and check E14 inputs).
 
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
