@@ -1,0 +1,24 @@
+core-shell at RH 0.92: fit tie line org 0.8764/0.0007 aq 0.000904/0.2434 (AIOMFAC org 0.8775/0.0006 aq 0.00435/0.2388), aq core X_c 0.9214, P:S 1.0000
+[e14_di03_price_e5] w0 0.1908/0.1908, Lambda 4.02, Pe_evap0 2.49, t0 0.986 s, H 0, tend 3.04e+03, eta_ref 0.0086 Pa s
+t 0 (0 s, 0): R 1.0000, aw surf 0.9206 mean 0.9252 centre 0.9200, wP edge 0.876 [0.001, 0.876], layers 1, log fac min -3.4, mass 1.00000000/1.00000000 (2s)
+t 0.3072 (0.303 s, 105): R 0.9369, aw surf 0.3280 mean 0.8708 centre 0.8834, wP edge 0.968 [0.000, 0.968], layers 1, log fac min -7.5, mass 0.99999998/1.00000011 (182s)
+t 0.3166 (0.312 s, 106): R 0.9358, aw surf 0.3266 mean 0.8700 centre 0.8825, wP edge 0.968 [0.000, 0.968], layers 1, log fac min -7.5, mass 0.99999998/1.00000011 (183s)
+t 0.3355 (0.331 s, 108): R 0.9337, aw surf 0.3263 mean 0.8682 centre 0.8808, wP edge 0.968 [0.000, 0.968], layers 1, log fac min -7.5, mass 0.99999998/1.00000011 (186s)
+t 0.345 (0.34 s, 109): R 0.9326, aw surf 0.3263 mean 0.8670 centre 0.8799, wP edge 0.968 [0.000, 0.968], layers 1, log fac min -7.5, mass 0.99999998/1.00000011 (188s)
+t 0.3639 (0.359 s, 111): R 0.9306, aw surf 0.3241 mean 0.8649 centre 0.8782, wP edge 0.969 [0.000, 0.969], layers 1, log fac min -7.5, mass 0.99999998/1.00000012 (190s)
+t 0.3733 (0.368 s, 112): R 0.9296, aw surf 0.3230 mean 0.8642 centre 0.8773, wP edge 0.969 [0.000, 0.969], layers 1, log fac min -7.5, mass 0.99999998/1.00000012 (192s)
+t 0.3922 (0.387 s, 114): R 0.9278, aw surf 0.3227 mean 0.8625 centre 0.8757, wP edge 0.969 [0.000, 0.969], layers 1, log fac min -7.5, mass 0.99999998/1.00000012 (195s)
+t 0.4017 (0.396 s, 115): R 0.9268, aw surf 0.3228 mean 0.8614 centre 0.8749, wP edge 0.969 [0.000, 0.969], layers 1, log fac min -7.5, mass 0.99999998/1.00000012 (197s)
+t 0.4187 (0.413 s, 117): R 0.9252, aw surf 0.3213 mean 0.8596 centre 0.8734, wP edge 0.970 [0.000, 0.970], layers 1, log fac min -7.6, mass 0.99999998/1.00000012 (201s)
+t 0.4323 (0.426 s, 119): R 0.9240, aw surf 0.3201 mean 0.8586 centre 0.8723, wP edge 0.970 [0.000, 0.970], layers 1, log fac min -7.6, mass 0.99999998/1.00000013 (205s)
+t 0.448 (0.442 s, 122): R 0.9227, aw surf 0.3199 mean 0.8571 centre 0.8711, wP edge 0.970 [0.000, 0.970], layers 1, log fac min -7.6, mass 0.99999997/1.00000013 (213s)
+t 0.4658 (0.459 s, 127): R 0.9212, aw surf 0.3189 mean 0.8555 centre 0.8697, wP edge 0.970 [0.000, 0.970], layers 1, log fac min -7.6, mass 0.99999997/1.00000013 (221s)
+t 0.4852 (0.479 s, 131): R 0.9196, aw surf 0.3184 mean 0.8538 centre 0.8682, wP edge 0.971 [0.000, 0.971], layers 1, log fac min -7.6, mass 0.99999997/1.00000013 (226s)
+t 0.5021 (0.495 s, 134): R 0.9183, aw surf 0.3179 mean 0.8523 centre 0.8669, wP edge 0.971 [0.000, 0.971], layers 1, log fac min -7.7, mass 0.99999997/1.00000014 (230s)
+t 0.5263 (0.519 s, 138): R 0.9165, aw surf 0.3169 mean 0.8503 centre 0.8652, wP edge 0.972 [0.000, 0.972], layers 1, log fac min -7.7, mass 0.99999997/1.00000014 (236s)
+t 0.5445 (0.537 s, 141): R 0.9152, aw surf 0.3163 mean 0.8488 centre 0.8639, wP edge 0.972 [0.000, 0.972], layers 1, log fac min -7.7, mass 0.99999997/1.00000014 (241s)
+t 0.5638 (0.556 s, 145): R 0.9138, aw surf 0.3157 mean 0.8473 centre 0.8625, wP edge 0.972 [0.000, 0.972], layers 1, log fac min -7.7, mass 0.99999997/1.00000014 (248s)
+t 0.5862 (0.578 s, 162): R 0.9123, aw surf 0.3160 mean 0.8450 centre 0.8610, wP edge 0.980 [0.000, 0.980], layers 1, log fac min -8.4, mass 0.99999997/1.00000014 (283s)
+t 0.5913 (0.583 s, 188): R 0.9119, aw surf 0.3241 mean 0.8438 centre 0.8607, wP edge 0.991 [0.000, 0.991], layers 1, log fac min -8.9, mass 0.99999998/1.00000013 (330s)
+time step collapsed at t 0.5912504966626969
+done e14_di03_price_e5 {"steps": 188, "rejected": 31, "wall_s": 329.93170499801636}

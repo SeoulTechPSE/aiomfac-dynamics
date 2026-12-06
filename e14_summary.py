@@ -88,50 +88,75 @@ rows, runs = [], {}
 for p in ("di03", "di05"):
     for dw in ("lien", "price"):
         for k in SETS:
-            path, tag = (f"{HERE}/runs/e11", f"e11_{p}_{dw}_a") if k == 0 else (f"{HERE}/runs/e14", f"e14_{p}_{dw}_e{k}")
-            if not os.path.exists(f"{path}/{tag}_meta.json"):
-                continue
-            h, z, m, a = load(path, tag)
-            assert a["eta_idx"] == k and a["rh0"] == 0.92 and a["rh"] == 0.30, tag
-            runs[(p, dw, k)] = (h, z, m, a)
-            rinf = h.R.iloc[-1]
-            row = {"case": tag, "f_d": 0.3 if p == "di03" else 0.5, "D_W": a["dw_model"], "eta_idx": k, "set": SETS[k],
-                   "dTg_K": DTG[k], "mixing": "mole_fraction" if k == 5 else "g2020",
-                   "t_mean_s": t_equil(h.t_s.values, h.aw_mean.values, 0.30),
-                   "t_mean_snap_s": t_equil(h.t_s.values, h.aw_mean.values, 0.30, interp=False),
-                   "t90_s": t_frac(h, rinf, 0.10), "t99_s": t_frac(h, rinf, 0.01), "R_end": rinf,
-                   "layers_end": int(h.peg_layers.iloc[-1]), "layers_max": int(h.peg_layers.max()),
-                   "logfac_min": h.logfac_min.min(),
-                   "mass_err": max(abs(h.PEG_rel - 1).max(), abs(h.AS_rel - 1).max()),
-                   "steps": m["steps"], "rejected": m.get("rejected", 0), "wall_s": m.get("wall_s", np.nan)}
-            row.update(tau_org(z, m, a))
-            rows.append(row)
+            for grade, sfx in ((10, ""), (100, "_g100")):
+                if k == 0 and grade == 10:
+                    path, tag = f"{HERE}/runs/e11", f"e11_{p}_{dw}_a"
+                else:
+                    path, tag = f"{HERE}/runs/e14", f"e14_{p}_{dw}_e{k}{sfx}"
+                if not os.path.exists(f"{path}/{tag}_meta.json"):
+                    continue
+                h, z, m, a = load(path, tag)
+                assert a["eta_idx"] == k and a["rh0"] == 0.92 and a["rh"] == 0.30 and a["grade"] == grade, tag
+                runs[(p, dw, k, grade)] = (h, z, m, a)
+                rinf = h.R.iloc[-1]
+                ok = m.get("status") == "ok"
+                row = {"case": tag, "f_d": 0.3 if p == "di03" else 0.5, "D_W": a["dw_model"], "eta_idx": k,
+                       "set": SETS[k], "dTg_K": DTG[k], "mixing": "mole_fraction" if k == 5 else "g2020",
+                       "grade": grade, "status": m.get("status", ""), "t_end_s": h.t_s.iloc[-1]}
+                if ok:
+                    row.update({"t_mean_s": t_equil(h.t_s.values, h.aw_mean.values, 0.30),
+                                "t_mean_snap_s": t_equil(h.t_s.values, h.aw_mean.values, 0.30, interp=False),
+                                "t90_s": t_frac(h, rinf, 0.10), "t99_s": t_frac(h, rinf, 0.01), "R_end": rinf,
+                                "layers_end": int(h.peg_layers.iloc[-1])})
+                    row.update(tau_org(z, m, a))
+                row.update({"layers_max": int(h.peg_layers.max()), "logfac_min": h.logfac_min.min(),
+                            "mass_err": max(abs(h.PEG_rel - 1).max(), abs(h.AS_rel - 1).max()),
+                            "steps": m["steps"], "rejected": m.get("rejected", 0), "wall_s": m.get("wall_s", np.nan)})
+                rows.append(row)
 df = pd.DataFrame(rows)
-df.to_csv(f"{OUT}/summary.csv", index=False)
-ref = df[df.eta_idx == 0].set_index(["f_d", "D_W"])
+# ratios against the reference (eta_idx 0) of the same D_W, f_d AND grade
+ref = df[(df.eta_idx == 0) & (df.status == "ok")].set_index(["f_d", "D_W", "grade"])
+key = lambda r: (r.f_d, r.D_W, r.grade)  # noqa: E731
 for c in ("t_mean_s", "t99_s", "tau_org_s", "tau_org_shell_s"):
-    df[c[:-2] + "_ratio"] = [r[c] / ref.loc[(r.f_d, r.D_W), c] if (r.f_d, r.D_W) in ref.index else np.nan
-                                          for _, r in df.iterrows()]
-df["dlog10eta_shell"] = [r.log10eta_shell - ref.loc[(r.f_d, r.D_W), "log10eta_shell"]
-                         if (r.f_d, r.D_W) in ref.index else np.nan for _, r in df.iterrows()]
-tab = df[["f_d", "D_W", "set", "t_mean_s", "t_mean_ratio", "t99_s", "t99_ratio", "tau_org_s", "tau_org_ratio",
-          "tau_org_shell_ratio", "dlog10eta_shell", "layers_end", "layers_max", "R_end", "mass_err"]]
+    df[c[:-2] + "_ratio"] = [r[c] / ref.loc[key(r), c] if r.status == "ok" and key(r) in ref.index else np.nan
+                             for _, r in df.iterrows()]
+df["dlog10eta_shell"] = [r.log10eta_shell - ref.loc[key(r), "log10eta_shell"]
+                         if r.status == "ok" and key(r) in ref.index else np.nan for _, r in df.iterrows()]
+df.to_csv(f"{OUT}/summary.csv", index=False)
+# the table: per (f_d, D_W, set) the grade-10 run if it finished, else the grade-100 run; collapsed runs are listed
+# with the time they reached
+sel = []
+for (fd, dw, k), g in df.groupby(["f_d", "D_W", "eta_idx"], sort=False):
+    okg = g[(g.status == "ok") & g.t_mean_ratio.notna()]
+    sel.append(okg.sort_values("grade").iloc[0] if len(okg) else g.sort_values("grade").iloc[-1])
+tab = pd.DataFrame(sel)[["f_d", "D_W", "set", "grade", "status", "t_end_s", "t_mean_s", "t_mean_ratio", "t99_s",
+                         "t99_ratio", "tau_org_s", "tau_org_ratio", "tau_org_shell_ratio", "dlog10eta_shell",
+                         "layers_end", "layers_max", "logfac_min", "mass_err"]]
 tab.to_csv(f"{OUT}/table.csv", index=False)
 pd.set_option("display.width", 250)
 print(tab.to_string(index=False, float_format=lambda v: f"{v:.4g}"))
-# f_d effect for comparison (same set, 0.5 vs 0.3)
-for dw in df.D_W.unique():
-    for k in sorted(df.eta_idx.unique()):
-        g = df[(df.D_W == dw) & (df.eta_idx == k)].set_index("f_d")
-        if {0.3, 0.5} <= set(g.index):
-            print(f"f_d 0.3 -> 0.5, {dw}, {SETS[k]}: t_mean x{g.loc[0.5, 't_mean_s'] / g.loc[0.3, 't_mean_s']:.3f}, "
-                  f"tau_org x{g.loc[0.5, 'tau_org_s'] / g.loc[0.3, 'tau_org_s']:.3g}")
-print(f"checks: max mass error {df.mass_err.max():.2e}")
+# grid check: the same run at grade 10 and 100
+for (fd, dw, k), g in df[df.status == "ok"].groupby(["f_d", "D_W", "eta_idx"]):
+    if set(g.grade) >= {10, 100}:
+        a_, b_ = g.set_index("grade").loc[10], g.set_index("grade").loc[100]
+        print(f"grid (grade 10 -> 100) f_d {fd} {dw} {SETS[k]}: t_mean {a_.t_mean_s:.4g} -> {b_.t_mean_s:.4g} s "
+              f"({(b_.t_mean_s / a_.t_mean_s - 1) * 100:+.2f} %), t99 {(b_.t99_s / a_.t99_s - 1) * 100:+.2f} %, "
+              f"tau_org {(b_.tau_org_s / a_.tau_org_s - 1) * 100:+.2f} %")
+# f_d effect for comparison (same set and grade, 0.5 vs 0.3)
+for (dw, k, gr), g in df[df.status == "ok"].groupby(["D_W", "eta_idx", "grade"]):
+    g = g.set_index("f_d")
+    if {0.3, 0.5} <= set(g.index):
+        print(f"f_d 0.3 -> 0.5, {dw}, {SETS[k]}, grade {gr}: t_mean x{g.loc[0.5, 't_mean_s'] / g.loc[0.3, 't_mean_s']:.3f}, "
+              f"tau_org x{g.loc[0.5, 'tau_org_s'] / g.loc[0.3, 'tau_org_s']:.3g}")
+print(f"checks: max mass error of finished runs {df[df.status == 'ok'].mass_err.max():.2e} (plan <= 1e-6); "
+      f"not finished: {list(df[df.status != 'ok'].case)}")
 
 # ---- figure: ratio to the reference vs the shell viscosity shift ----
-fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.4))
+fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.4), sharey=True)   # same log scale: the contrast is the result
 mk = {"soa_lienhard": "o", "som_price15": "s"}
-for (fd, dw), g in df.groupby(["f_d", "D_W"]):
+T_ = pd.DataFrame(sel)
+T_ = T_[T_.status == "ok"]
+for (fd, dw), g in T_.groupby(["f_d", "D_W"]):
     col = C[0] if fd == 0.3 else C[1]
     lab = f"f_d {fd}, {'Lienhard SOA' if dw == 'soa_lienhard' else 'Price 2015 SOM'}"
     g = g.sort_values("dlog10eta_shell")
@@ -141,5 +166,9 @@ for j, t in enumerate(("water trapping time t_mean / reference", "organic mixing
     ax[j].set_title(t, fontsize=9); ax[j].set_xlabel("shift of the shell log10 eta at the end (vs Tg of V, G2020)")
     ax[j].axhline(1, color="#8a8984", lw=0.6)
 ax[1].plot([-2.5, 3.5], [10 ** -2.5, 10 ** 3.5], ":", color="#8a8984", lw=0.8, label="slope 1 (tau ~ eta)")
-ax[0].legend(fontsize=7); ax[1].legend(fontsize=7)
+ax[0].set_ylim(3e-3, 3e3)
+ax[0].text(0.03, 0.04, f"t_mean x{T_.t_mean_ratio.min():.2f}-{T_.t_mean_ratio.max():.2f}", transform=ax[0].transAxes, fontsize=8)
+ax[1].text(0.97, 0.04, f"tau_org x{T_.tau_org_ratio.min():.3g}-{T_.tau_org_ratio.max():.3g}", transform=ax[1].transAxes,
+           fontsize=8, ha="right")
+ax[0].legend(fontsize=7, loc="upper left"); ax[1].legend(fontsize=7, loc="upper left")
 fig.tight_layout(); fig.savefig(f"{FIG}/E14_sensitivity.png"); plt.close(fig)

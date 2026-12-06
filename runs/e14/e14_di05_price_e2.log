@@ -1,0 +1,8 @@
+core-shell at RH 0.92: fit tie line org 0.8898/0.0006 aq 0.00031/0.2440 (AIOMFAC org 0.8908/0.0005 aq 0.00343/0.2397), aq core X_c 0.9221, P:S 1.0000
+[e14_di05_price_e2] w0 0.1917/0.1917, Lambda 4.02, Pe_evap0 2.49, t0 0.986 s, H 0, tend 3.04e+03, eta_ref 0.0086 Pa s
+t 0 (0 s, 0): R 1.0000, aw surf 0.9208 mean 0.9273 centre 0.9200, wP edge 0.889 [0.000, 0.889], layers 1, log fac min -3.7, mass 1.00000000/1.00000000 (2s)
+/opt/miniconda3/lib/python3.13/site-packages/numpy/linalg/_linalg.py:2791: RuntimeWarning: overflow encountered in dot
+  sqnorm = x.dot(x)
+t 0.1021 (0.101 s, 151): R 0.9731, aw surf 0.3639 mean 0.8974 centre 0.9080, wP edge 0.990 [0.000, 0.990], layers 1, log fac min -12.0, mass 1.00000003/1.00000003 (248s)
+time step collapsed at t 0.10208322399537052
+done e14_di05_price_e2 {"steps": 151, "rejected": 33, "wall_s": 247.97605895996094}
