@@ -6,6 +6,7 @@ Output: results/<NAME>/tables_<TAG>.npz (TAG = 290K for T_K 290.15, the default)
 import warnings, time; warnings.filterwarnings("ignore")
 import numpy as np
 from aiomfac_py.phase_equilibrium import ExplicitLiquidModel
+import aiomfac_py
 from aiomfac_py.viscosity import aquelec_viscosity, aquorg_viscosity
 from soa_common import *
 lm = ExplicitLiquidModel(ORGS, ["NH4+", "SO4--"]); lm.set_conditions(T, np.log(0.9))
@@ -60,5 +61,5 @@ for a in range(0, G, step):
 np.savez(f"{OUT}/tables_{TAG}.npz", wp=wp, ws=ws, mu_P=EP, mu_S=ES, lnaw=AW, g=GG,
          visc_wp=wp[::step], visc_ws=ws[::step], log10eta=L10[:, ::step, ::step], eta0=np.array(ETA0S),
          M_PEG=M_ORG, M_AS=M_AS, MW=MW, name=NAME, Tg=TGS, T=T, Y=Y, wmin_water=WMIN_T,
-         eta_sets="eta0 (Pa s)" if NORG == 1 else "dTg (K) of every organic")
+         eta_sets="eta0 (Pa s)" if NORG == 1 else "dTg (K) of every organic", aiomfac_py=aiomfac_py.__version__)
 print("done", np.isfinite(EP[ok]).all(), np.nanmin(L10), np.nanmax(L10))

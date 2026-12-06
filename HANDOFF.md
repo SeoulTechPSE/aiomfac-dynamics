@@ -129,8 +129,9 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
 - `sph1d.py --T` now scales the defaults D_ref = 1e-10 T/290.15 (with --eta_ref fixed, D eta/T is constant as
   Stokes-Einstein requires) and Dg = 2.5e-5 (T/290.15)^1.75; both factors are exactly 1 at 290.15 K (20 s run
   bitwise identical). An explicit --D/--Dg is used as given.
-- `run_temp.sh` (RH 0.85 -> 0.30, 10 um, measured D_W, D*eta fixed): mbtca t90 6.8 -> 4.5 s, t99 115.8 -> 84.8 s
-  (x1.37); m5as t90 3.6 -> 2.6 s, t99 54.0 -> 43.9 s (x1.23). Final R 0.8009 -> 0.8004. The *_D290 runs (D, Dg of
+- `run_temp.sh` (RH 0.85 -> 0.30, 10 um, measured D_W, D*eta fixed): mbtca t90 6.8 -> 5.0 s, t99 115.8 -> 90.6 s
+  (x1.28); m5as t90 3.6 -> 2.8 s, t99 54.0 -> 45.6 s (x1.18). Final R 0.8009 -> 0.8004. (Re-run 2026-12-06 with the
+  1.4.0 294 K tables; the first version, 4.5 / 84.8 s and 2.6 / 43.9 s, used 1.3.0 viscosities 0.07 log10 too low.) The *_D290 runs (D, Dg of
   290 K) differ by < 0.7 %: the water mobility is the absolute D_W(a_w, T), so the speed-up comes from D_W (x1.2-1.44)
   and the lower viscosity (x1.3-1.6), not from D_ref or Dg. analyze.py reads soa294_* (T_K column in summary.csv and
   scaling.csv, R_eq from the phase table at T) and draws fig10_temperature.png.
@@ -185,10 +186,10 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
   hold 20 s: surface a_w 0.956 -> 0.950 (initial relaxation of the thin tanh shell), R drift 1.3e-3. Smoke step to
   RH 0.30 (Lienhard SOA D_W): at 30 s surface a_w 0.30 but mean 0.64, centre 0.66 (water held behind the shell,
   log fac min -5.9), mass 5e-7.
-- aiomfac_py 1.3.0 (installed now) gives AIOMFAC-VISC viscosities 5-28 % different from the committed MBTCA
-  290 K tables (phase compositions identical): the library changed since October. The 294 K MBTCA tables use the new
-  version, so the 290 -> 294 K viscosity ratio 1.3-1.6 includes 1.06-1.14 from the library; with one version the pure
-  T effect is 1.20-1.52. D_W (measured) does not depend on it.
+- aiomfac_py 1.3.0 gives AIOMFAC-VISC viscosities 5-28 % different from the committed MBTCA 290 K tables (phase
+  compositions identical). CORRECTED 2026-12-06: this was the 1.3.0 G2020 Eq. 5 bug, not a later library change; the
+  October tables equal 1.4.0 to 1e-13. The 294 K tables are now rebuilt with 1.4.0 (see Session 3h), so both
+  temperatures use one version. D_W (measured) does not depend on it.
 - For E11: the pseudo-component is valid up to RH ~0.92-0.95; decide between a 0.95 start (5 % organic in the core
   neglected) and 0.92. Tg from V instead of Derieux; H = 0; thin shell needs n >= 600 and cs_width <= 0.02.
 
@@ -265,6 +266,54 @@ within 0.01 of RH (main measure); t99 from f_w with the run's own end radius (sa
   1.7e-4), not in the drying path. R_end/R_eq(AIOMFAC) - 1 = 0.43-0.49 % in every run: the model's own equilibrium (fit
   tie-line error ~0.005); R changes < 2e-5 over the last 3000 s (n 600).
 - The mean a_w of a finished run is 0.302, not 0.300 (interfacial regions); t_mean uses tol 0.01, unaffected.
+
+## Session 3h (2026-12-06): E12, viscosity of the organic-rich phase against V; D-I tables rebuilt with 1.4.0 (branch e12)
+- `e12_compare.py` (T_K=294.15; reads paper_1/notebooks/oligomer_surrogate_results.json, ambient_oligomer_results.json
+  and gervasi_supp.zip; `E12_RUNS` picks the E11 run folder, default runs/e11). Output results/E12/e12_levels.csv,
+  e12_summary.json, figures/E12_viscosity.png (aiomfac_py 1.4.0, tables rebuilt, E12_RUNS=runs/e11_v140). The `_v130`
+  files are the first pass: installed 1.3.0 and the old tables (kept as the record of the version offset).
+- Implementation check passes: V's method (salt-free organic-rich branch from dry, organic_mixture_viscosity G2020,
+  ML Tg, C19H28O7) re-run here with 1.4.0 reproduces V's stored curve at 294.0 K to < 1e-4 log10.
+- Version mismatch found and fixed: the INSTALLED aiomfac_py is 1.3.0, which still has the G2020 Eq. 5 bug fixed in
+  1.3.1 (commit 6847643; V ran from the fixed code). The D-I tables were built with it. Rebuilt with 1.4.0 (`git archive
+  v1.4.0` of the local aiomfac-python clone, used through PYTHONPATH; the installed package is unchanged):
+  `T_K=294.15 PYTHONPATH=<v1.4.0>/src SOA=DI0x python3 s1_phases.py && ... s2_tables.py` (s2 now stores `aiomfac_py`
+  in tables_294K.npz). Activities, mu_P, mu_S, g identical to 2e-13, so gex_fit, g3, sigma_num are unchanged and were
+  not rebuilt. The viscosity grid rises by +0.18 (DI03) / +0.22 (DI05) log10 median, at most 0.34 / 0.40; m3a
+  organic-rich phase by at most 0.17 / 0.20 (largest at high RH), 0.05-0.07 at RH 0.2-0.4.
+- E11 recheck (runs/e11_v140: step a, both f_d, both D_W, rebuilt tables): interpolated t_mean -0.04 to -0.30 %, t99 at a
+  common end radius +0.01 to +0.10 %, R_end within 6e-5. E11's numbers stand; the other runs in runs/e11 were made with
+  the 1.3.0 tables and are not redone.
+- Note on t_mean in e11_summary.py: it is the first SNAPSHOT after the last excursion beyond RH +- 0.01 (no
+  interpolation), so it moves in snapshot steps: e.g. DI03 Price 161.4 -> 156.1 s (-3.3 %) between the two table
+  versions is a straddle of one snapshot; interpolated, 155.9 -> 155.8 s. The interpolated values are 2-3 % below the
+  reported ones for the Lienhard runs (4856 vs 4953 s), i.e. the snapshot spacing (nsnap 240, log) is ~2 % there.
+- Decomposition at RH 0.2-0.4 (log10 eta, D-I minus V, all 1.4.0): 294.15 vs 294.0 K -0.015 to -0.019; AS in the
+  organic-rich phase (AIOMFAC LLE, w_AS 0.005-0.011, aquorg/aquelec mixed as the table) -0.15 to -0.35; table
+  interpolation at the LLE composition -0.04 to +0.03. LLE organic-rich phase minus V: -0.17 to -0.37. Water contents
+  agree (0.027 vs 0.027 at RH 0.30): the AS effect is the aquorg rule, not water uptake. So V's "organic-rich liquid
+  approximated as salt-free" (Table 8 ambient offsets) is 0.15-0.35 log10 too high where that phase holds ~1 % AS.
+- What the drying model uses: shell nodes (w_P > 0.9) of E11 step a (e11_v140), all snapshots, a_w 0.2-0.4: median
+  -0.07 (DI03), -0.10 (DI05) vs V (5-95 %: -0.19 to -0.05 / -0.16 to -0.08). Final states: RH 0.30 5.11 / 6.10
+  (V 5.20 / 6.21), RH 0.50 3.46 / 4.20 (V 3.56 / 4.29; step b composition from runs/e11). The model sits between
+  salt-free and AIOMFAC LLE because the G_ex fit tie line puts less AS in the shell (w_AS 0.0033 vs 0.0079 at RH 0.30,
+  the known tie-line error ~0.005).
+- Context: all of this is small against V's own chamber MAE (1.35-1.64 at f_d 0.3-0.5), the chamber data above every
+  curve at RH 0.25-0.55 (V), and the Tg shifts of E14 (+-16 K ~ 1-2 log10). V's ambient result: the f_d that matches
+  the site median at its median RH is 0.31 (Seoul, RH 0.34), 0.42 (Beijing, 0.32), 0.56 (Ansan, 0.30); the D-I
+  bracket 0.3-0.5 spans Seoul and Beijing.
+- 2026-12-06: aiomfac_py 1.4.0 INSTALLED in /opt/miniconda3 (`pip install --no-deps --no-build-isolation` of `git archive
+  v1.4.0`, tag b0603fd of the local aiomfac-python clone; replaces 1.3.0). No PYTHONPATH needed any more. Check:
+  e12_compare.py with the installed package reproduces results/E12/e12_levels.csv exactly (max diff 0).
+- MBTCA tables rebuilt with the installed 1.4.0 (2026-12-06; `T_K=290.15|294.15 SOA=MBTCA python3 s1_phases.py &&
+  ... s2_tables.py`; old files in the scratchpad backup). 290 K: identical to the October tables (activities 2e-13,
+  log10 eta 0) -- the October library predates the 1.3.0 bug. 294 K: activities, phase compositions identical (gex_fit
+  kept); log10 eta grid +0.067 median, up to +0.20; m3a phases up to +0.06 (org aquorg) / +0.15 (org aquelec).
+  290 -> 294 K viscosity drop with one version: median 0.10 log10 (x1.01-4.3 over the grid).
+- The only runs on the 294 K MBTCA tables, run_temp.sh's soa294_* (4 runs), re-run: t90 +6.6 to +10.4 %, t99 +3.8 to
+  +6.9 %, t_mean within 0.3 %, R_end within 3e-5; late decay tau (scaling.csv) mbtca 15.1 -> 18.2 s, m5as 8.67 ->
+  8.61 s. analyze.py re-run (summary.csv, scaling.csv, fig10_temperature.png). Note for reruns: run multi-argument
+  shell variables under bash (zsh does not word-split $B; the first attempt failed with 'unrecognized arguments').
 
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
