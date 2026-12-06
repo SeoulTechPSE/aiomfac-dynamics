@@ -24,10 +24,12 @@ else:   # extra rows near w_AS = 0 (organic-rich phase: w_AS 5e-4-1e-2) and w_or
 P, S = np.meshgrid(wp, ws, indexing="ij"); Wt = 1 - P - S
 ok = Wt >= WMIN_T
 # viscosity sets: one compound: eta0 = VTF value, 1e12, 1e14, 1e16 Pa s; D-I proxy: Tg of every compound shifted by
-# 0, -16, +16, +21 K (the V error bands of E14)
+# 0, -16, +16, +21, -21 K (the V error bands of E14: +-16 random-split OOF, +-21 cluster split; indices 0-3 as before),
+# and index 5: dTg 0 with the mole-fraction organic mixing rule instead of G2020 (E14)
 ETAS = ([eta_dict(eta0=e) for e in (ETA0, 1e12, 1e14, 1e16)] if NORG == 1
-        else [eta_dict(dTg=d) for d in (0.0, -16.0, 16.0, 21.0)])
-ETA0S = [ETA0, 1e12, 1e14, 1e16] if NORG == 1 else [0.0, -16.0, 16.0, 21.0]
+        else [eta_dict(dTg=d) for d in (0.0, -16.0, 16.0, 21.0, -21.0, 0.0)])
+ETA0S = [ETA0, 1e12, 1e14, 1e16] if NORG == 1 else [0.0, -16.0, 16.0, 21.0, -21.0, 0.0]
+MIXS = ["g2020"] * 4 if NORG == 1 else ["g2020"] * 5 + ["mole_fraction"]
 EP, ES, AW, GG = (np.full(P.shape, np.nan) for _ in range(4)); L10 = np.full((len(ETA0S),) + P.shape, np.nan)
 t0 = time.time()
 for a, b in zip(*np.nonzero(ok)):
@@ -55,11 +57,12 @@ for a in range(0, G, step):
         r = MODEL.evaluate(w if NORG == 1 else mass_fracs(*w), T, basis="mass")
         nP, nI = w[1] / M_ORG, 3 * w[2] / M_AS; xo = nP / (nP + nI)
         for k, ed in enumerate(ETAS):
-            eo = aquorg_viscosity(MODEL, r, T, ed).eta_pas; ee = aquelec_viscosity(MODEL, r, T, ed).eta_pas
+            eo = aquorg_viscosity(MODEL, r, T, ed, mixing=MIXS[k]).eta_pas
+            ee = aquelec_viscosity(MODEL, r, T, ed, mixing=MIXS[k]).eta_pas
             L10[k, a, b] = xo * np.log10(eo) + (1 - xo) * np.log10(ee)
     if a % 20 == 0: print(f"visc row {a} ({time.time()-t0:.0f}s)", flush=True)
 np.savez(f"{OUT}/tables_{TAG}.npz", wp=wp, ws=ws, mu_P=EP, mu_S=ES, lnaw=AW, g=GG,
-         visc_wp=wp[::step], visc_ws=ws[::step], log10eta=L10[:, ::step, ::step], eta0=np.array(ETA0S),
+         visc_wp=wp[::step], visc_ws=ws[::step], log10eta=L10[:, ::step, ::step], eta0=np.array(ETA0S), eta_mixing=np.array(MIXS),
          M_PEG=M_ORG, M_AS=M_AS, MW=MW, name=NAME, Tg=TGS, T=T, Y=Y, wmin_water=WMIN_T,
          eta_sets="eta0 (Pa s)" if NORG == 1 else "dTg (K) of every organic", aiomfac_py=aiomfac_py.__version__)
 print("done", np.isfinite(EP[ok]).all(), np.nanmin(L10), np.nanmax(L10))

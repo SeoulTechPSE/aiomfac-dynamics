@@ -523,6 +523,11 @@ def run(argv=None):
             consts = (jnp.asarray(U), jnp.asarray(LP), jnp.asarray(LS), jnp.asarray(LX), dt, R, R + dt * Rdot, Rdot, H)
             Unew, reason, its = S.newton(U, consts); R1 = R + dt * Rdot
         if not (reason > 0 and np.isfinite(Unew).all() and Unew[0::4].min() > -0.02 and Unew[1::4].min() > -0.02):
+            if os.environ.get("SPH_DEBUG"):     # why a step is rejected (diagnostics only)
+                pn, sn = np.asarray(Unew[0::4]), np.asarray(Unew[1::4])
+                print(f"  reject t {t:.6g} dt {dt:.3g}: reason {reason} its {its} finite {np.isfinite(Unew).all()} "
+                      f"p [{np.nanmin(pn):.4g} at {int(np.nanargmin(pn))}, {np.nanmax(pn):.4g} at {int(np.nanargmax(pn))}] "
+                      f"s min {np.nanmin(sn):.4g} at {int(np.nanargmin(sn))} (n {len(pn)})", flush=True)
             dt *= 0.3; nfail += 1
             if dt < 1e-14:
                 status = "collapsed"; record(t, k, R, Rdot, U); print("time step collapsed at t", t, flush=True)

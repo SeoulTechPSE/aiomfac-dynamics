@@ -315,6 +315,40 @@ within 0.01 of RH (main measure); t99 from f_w with the run's own end radius (sa
   8.61 s. analyze.py re-run (summary.csv, scaling.csv, fig10_temperature.png). Note for reruns: run multi-argument
   shell variables under bash (zsh does not word-split $B; the first attempt failed with 'unrecognized arguments').
 
+## Session 3i (2026-12-07): E14, viscosity error of V propagated into the drying (branch e14)
+- Setup: E11 case a (step RH 0.92 -> 0.30, 10 um, 294.15 K, core-shell start, three-mobility, H 0, --s_floor smooth),
+  f_d 0.3/0.5 x D_W Lienhard/Price, viscosity set of the table: Tg of every organic -16/+16 K (V random-split OOF),
+  -21/+21 K (cluster split), and Tg of V with the mole-fraction organic mixing rule instead of G2020. s2_tables.py now
+  has 6 D-I viscosity sets (eta_idx 0-3 unchanged bitwise, 4 = Tg -21 K, 5 = mole fraction; `eta_mixing` stored);
+  activities unchanged. At the RH 0.30 organic-rich phase: log10 eta -1.6/+2.1 (+-16 K), -2.0/+3.0 (+-21 K), +0.3/+0.5
+  (mole fraction). Reference = E11 runs. run_e14.sh (runs/e14), e14_summary.py -> results/E14/{summary,table}.csv,
+  figures/E14_sensitivity.png.
+- Outputs: t_mean (now interpolated at the last crossing), t99, tau_org = d^2/(4 pi^2 D_org) at the end state
+  (d = end diameter, D_org = D_ref * fac = the model's own Stokes-Einstein mobility, harmonic mean over the particle;
+  shell-only value tau_org_shell), layers.
+- Result (ratio to the reference of the same f_d, D_W and grid):
+    t_mean x0.95-1.04 (Lienhard x0.95 at -21 K .. x1.04 at +16 K; Price x0.99-1.02); t99 x0.95-1.07
+    tau_org x0.008 (-21 K), x0.02-0.03 (-16 K), x98-156 (+16 K), x615-764 (+21 K, Price), x1.9-2.5 (mole fraction):
+    tau_org follows the shell viscosity with slope ~1 (figure). Reference tau_org 1.2e5 s (f_d 0.3) / 1.2e6 s (0.5);
+    range over the sets 1.0e3 s .. 8.6e8 s. f_d 0.3 -> 0.5 inside every set: t_mean x1.08-1.13, tau_org x7.8-12.4.
+    Layers: 1 in every run (no secondary separation).
+  So the plan's statement holds: the water trapping time is robust (<= 5 %) to V's whole viscosity error, the organic
+  mixing time is not (4-5 decades). Circularity (review item 3): D_W(a_w) is measured and does not depend on Tg/f_d, so
+  the robustness of t_mean is partly built in; what E14 adds is that the organic shell's mobility does not feed back
+  on the water path even at 10^-10 relative mobility.
+- Numerics: at grade 10 the Price runs at +16/+21 K and with mole-fraction mixing, and both Lienhard +21 K runs,
+  collapsed early (0.1-11 s). SPH_DEBUG=1 (new, diagnostics only) shows Newton converges but the surface w_AS goes below
+  -0.02: an odd-even oscillation of w_AS and w_W over the last 3-4 nodes of the dry skin (~0.003 R thick, 7 nodes at
+  grade 10). With a nearly immobile organic (fac < 1e-9) the AS equation is pure advection by the shrinking coordinate
+  (Galerkin, no upwinding) and nothing damps it. A mobility floor does not help (fac_min 1e-11, 1e-10, 1e-9 collapse at
+  the same time; a floor above the reference's 1e-7.2 would change the physics); grade 30 still fails; grade 100
+  (35 nodes in the skin, surface spacing 0.8 nm at 10 um) runs all Price cases. The Price reference at grade 100:
+  t_mean +0.7/+1.3 %, t99 +3.0/-4.6 %, tau_org +12/+14 % vs grade 10; ratios are taken within one grade. Grade-100
+  runs have mass error 2.9e-6 (plan 1e-6; the reference at grade 100 too, so it is the grading, not the viscosity).
+- Not resolved: Lienhard +21 K collapses even at grade 100 (0.02 s): with the slow dry D_W the skin forms at once and
+  is thinner than the grid; the +16 K runs give the trend. A positivity-preserving (upwinded) AS transport in sph1d
+  would be the fix if needed.
+
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
 - [x] eta_ref convention: D*eta fixed (eta_ref 0.0086 Pa s) adopted 2026-10-20. Use `--eta_ref 0.008603994797084933`

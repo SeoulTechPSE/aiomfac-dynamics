@@ -1,0 +1,6 @@
+core-shell at RH 0.92: fit tie line org 0.8764/0.0007 aq 0.000904/0.2434 (AIOMFAC org 0.8775/0.0006 aq 0.00435/0.2388), aq core X_c 0.9214, P:S 1.0000
+[e14_di03_price_e3] w0 0.1908/0.1908, Lambda 4.02, Pe_evap0 2.49, t0 0.986 s, H 0, tend 3.04e+03, eta_ref 0.0086 Pa s
+t 0 (0 s, 0): R 1.0000, aw surf 0.9206 mean 0.9252 centre 0.9200, wP edge 0.876 [0.001, 0.876], layers 1, log fac min -3.8, mass 1.00000000/1.00000000 (2s)
+t 0.1441 (0.142 s, 143): R 0.9617, aw surf 0.3646 mean 0.8901 centre 0.9015, wP edge 0.988 [0.000, 0.988], layers 1, log fac min -12.2, mass 1.00000002/1.00000004 (284s)
+time step collapsed at t 0.1440932292237868
+done e14_di03_price_e3 {"steps": 143, "rejected": 33, "wall_s": 284.21118688583374}
