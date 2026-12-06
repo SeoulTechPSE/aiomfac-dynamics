@@ -129,8 +129,9 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
 - `sph1d.py --T` now scales the defaults D_ref = 1e-10 T/290.15 (with --eta_ref fixed, D eta/T is constant as
   Stokes-Einstein requires) and Dg = 2.5e-5 (T/290.15)^1.75; both factors are exactly 1 at 290.15 K (20 s run
   bitwise identical). An explicit --D/--Dg is used as given.
-- `run_temp.sh` (RH 0.85 -> 0.30, 10 um, measured D_W, D*eta fixed): mbtca t90 6.8 -> 4.5 s, t99 115.8 -> 84.8 s
-  (x1.37); m5as t90 3.6 -> 2.6 s, t99 54.0 -> 43.9 s (x1.23). Final R 0.8009 -> 0.8004. The *_D290 runs (D, Dg of
+- `run_temp.sh` (RH 0.85 -> 0.30, 10 um, measured D_W, D*eta fixed): mbtca t90 6.8 -> 5.0 s, t99 115.8 -> 90.6 s
+  (x1.28); m5as t90 3.6 -> 2.8 s, t99 54.0 -> 45.6 s (x1.18). Final R 0.8009 -> 0.8004. (Re-run 2026-12-06 with the
+  1.4.0 294 K tables; the first version, 4.5 / 84.8 s and 2.6 / 43.9 s, used 1.3.0 viscosities 0.07 log10 too low.) The *_D290 runs (D, Dg of
   290 K) differ by < 0.7 %: the water mobility is the absolute D_W(a_w, T), so the speed-up comes from D_W (x1.2-1.44)
   and the lower viscosity (x1.3-1.6), not from D_ref or Dg. analyze.py reads soa294_* (T_K column in summary.csv and
   scaling.csv, R_eq from the phase table at T) and draws fig10_temperature.png.
@@ -185,10 +186,10 @@ end 0.6-0.8 % above the constant-D radius, the ramp 0.2 % below; `t_mean_s` (mea
   hold 20 s: surface a_w 0.956 -> 0.950 (initial relaxation of the thin tanh shell), R drift 1.3e-3. Smoke step to
   RH 0.30 (Lienhard SOA D_W): at 30 s surface a_w 0.30 but mean 0.64, centre 0.66 (water held behind the shell,
   log fac min -5.9), mass 5e-7.
-- aiomfac_py 1.3.0 (installed now) gives AIOMFAC-VISC viscosities 5-28 % different from the committed MBTCA
-  290 K tables (phase compositions identical): the library changed since October. The 294 K MBTCA tables use the new
-  version, so the 290 -> 294 K viscosity ratio 1.3-1.6 includes 1.06-1.14 from the library; with one version the pure
-  T effect is 1.20-1.52. D_W (measured) does not depend on it.
+- aiomfac_py 1.3.0 gives AIOMFAC-VISC viscosities 5-28 % different from the committed MBTCA 290 K tables (phase
+  compositions identical). CORRECTED 2026-12-06: this was the 1.3.0 G2020 Eq. 5 bug, not a later library change; the
+  October tables equal 1.4.0 to 1e-13. The 294 K tables are now rebuilt with 1.4.0 (see Session 3h), so both
+  temperatures use one version. D_W (measured) does not depend on it.
 - For E11: the pseudo-component is valid up to RH ~0.92-0.95; decide between a 0.95 start (5 % organic in the core
   neglected) and 0.92. Tg from V instead of Derieux; H = 0; thin shell needs n >= 600 and cs_width <= 0.02.
 
@@ -304,8 +305,15 @@ within 0.01 of RH (main measure); t99 from f_w with the run's own end radius (sa
 - 2026-12-06: aiomfac_py 1.4.0 INSTALLED in /opt/miniconda3 (`pip install --no-deps --no-build-isolation` of `git archive
   v1.4.0`, tag b0603fd of the local aiomfac-python clone; replaces 1.3.0). No PYTHONPATH needed any more. Check:
   e12_compare.py with the installed package reproduces results/E12/e12_levels.csv exactly (max diff 0).
-- Open: the MBTCA tables (results/MBTCA, 290 and 294 K; E15) were built with 1.3.0. Rebuild them with the installed
-  1.4.0 before E15 (and check E14 inputs).
+- MBTCA tables rebuilt with the installed 1.4.0 (2026-12-06; `T_K=290.15|294.15 SOA=MBTCA python3 s1_phases.py &&
+  ... s2_tables.py`; old files in the scratchpad backup). 290 K: identical to the October tables (activities 2e-13,
+  log10 eta 0) -- the October library predates the 1.3.0 bug. 294 K: activities, phase compositions identical (gex_fit
+  kept); log10 eta grid +0.067 median, up to +0.20; m3a phases up to +0.06 (org aquorg) / +0.15 (org aquelec).
+  290 -> 294 K viscosity drop with one version: median 0.10 log10 (x1.01-4.3 over the grid).
+- The only runs on the 294 K MBTCA tables, run_temp.sh's soa294_* (4 runs), re-run: t90 +6.6 to +10.4 %, t99 +3.8 to
+  +6.9 %, t_mean within 0.3 %, R_end within 3e-5; late decay tau (scaling.csv) mbtca 15.1 -> 18.2 s, m5as 8.67 ->
+  8.61 s. analyze.py re-run (summary.csv, scaling.csv, fig10_temperature.png). Note for reruns: run multi-argument
+  shell variables under bash (zsh does not word-split $B; the first attempt failed with 'unrecognized arguments').
 
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
