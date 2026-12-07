@@ -1,0 +1,14 @@
+15:51 e13_di03_lien_R20 done e13_di03_lien_R20 {"steps": 3010, "rejected": 8, "wall_s": 4866.63907790184}
+15:57 e13_mbtcacs80_lien_R30 done e13_mbtcacs80_lien_R30 {"steps": 3021, "rejected": 42, "wall_s": 5225.015208005905}
+16:56 e13_mbtcacs80_lien_R20 done e13_mbtcacs80_lien_R20 {"steps": 2478, "rejected": 15, "wall_s": 3528.0308549404144}
+17:37 e13_di05_lien_R20 done e13_di05_lien_R20 {"steps": 2766, "rejected": 19, "wall_s": 6368.749950170517}
+17:46 e13_di03_lien_R30 done e13_di03_lien_R30 {"steps": 3885, "rejected": 19, "wall_s": 11750.75241804123}
+17:47 e13_di05_price_R30 done e13_di05_price_R30 {"steps": 113, "rejected": 27, "wall_s": 565.5859198570251}
+18:00 e13_di05_lien_R30 done e13_di05_lien_R30 {"steps": 4098, "rejected": 32, "wall_s": 12629.464334964752}
+18:16 e13_di05_price_R20 done e13_di05_price_R20 {"steps": 386, "rejected": 38, "wall_s": 923.2181370258331}
+18:53 e13_mbtcacs80_price_R20 done e13_mbtcacs80_price_R20 {"steps": 2313, "rejected": 6, "wall_s": 2234.911250114441}
+18:59 e13_mbtcacs80_price_R30 done e13_mbtcacs80_price_R30 {"steps": 2756, "rejected": 17, "wall_s": 4389.114462137222}
+19:02 e13_di03_price_R20 done e13_di03_price_R20 {"steps": 3012, "rejected": 9, "wall_s": 4496.421196937561}
+19:22 e13_di03_price_R30 done e13_di03_price_R30 {"steps": 3932, "rejected": 20, "wall_s": 8723.660609006882}
+21:14 e13_di05_price_R20_g100 done e13_di05_price_R20_g100 {"steps": 2903, "rejected": 8, "wall_s": 3268.9869377613068}
+21:37 e13_di05_price_R30_g100 done e13_di05_price_R30_g100 {"steps": 3741, "rejected": 20, "wall_s": 4657.04022192955}

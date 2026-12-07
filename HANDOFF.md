@@ -386,6 +386,35 @@ within 0.01 of RH (main measure); t99 from f_w with the run's own end radius (sa
   phase (x2.5) and, once D_org approaches D_W, through the organic mobility; the D-I result (insensitive to eta) holds
   for D_org << D_W", supplementary figure E15_mbtca_control.png.
 
+## Session 3k (2026-12-07): E13, tau ~ R^2/(pi^2 D_bar) with a water-based D_bar (branch e13)
+- Setup: run_e13.sh, E11's settings (294.15 K, three-mobility, measured D_W, step to RH 0.30, grade 10) at wet start
+  radius 20 and 30 um with the physical interface width fixed: kP = 2e-4 (10/R)^2, kS = 2e-3 (10/R)^2, n = 60 R,
+  tend_s x (R/10)^2 (sph1d is nondimensional, dtmax in t0 = R0^2/D_ref scales by itself). Cases: D-I f_d 0.3 / 0.5
+  (core-shell 0.92) and MBTCA (core-shell 0.80), x Lienhard / Price D_W. 10 um = runs/e11 and runs/e15 (cs80).
+  D-I f_d 0.5 with Price collapsed at grade 10 for 20 / 30 um (dry-skin oscillation, as E14): that series is taken at
+  grade 100 throughout (runs/e13/*_g100, 10 um = runs/e14/e14_di05_price_e0_g100); the collapsed runs are kept.
+  e13_summary.py -> results/E13/scaling.csv, figures/E13_scaling.png.
+- Measures: tau_fw (e-folding of f_w on 0.005-0.1), tau_aw (mean a_w excess on 0.01-0.1), t_mean (E11's measure).
+  D_bar = length-weighted harmonic mean of D_W(a_w) over the radius in the snapshot nearest f_w = 0.05;
+  c = tau / (R^2 / (pi^2 D_bar)). Also c_fw_end (D_W at RH) and c_perm (D_perm = harmonic mean of
+  K = D_W w_W (1 - w_W)^2 / a_w divided by the capacity d(mean w_W)/d(mean a_w)).
+- Size scaling holds: exponent of tau_fw vs R0 1.99-2.04, tau_aw 1.96-2.02, t_mean 1.95-2.02 for all six series;
+  c per series constant to +-3 % over 10-30 um (di03 Lienhard 6.48 / 6.84 / 6.94 is the largest trend, +7 %).
+- c_fw (10 / 20 / 30 um):  D-I 0.3 Lienhard 6.5-6.9, Price 4.3; D-I 0.5 Lienhard 7.3-7.4, Price 4.5;
+  MBTCA Lienhard 0.77-0.79, Price 1.75-1.77. All c far above the plan's 0.1-0.2 (that value came from the organic
+  D_bar of session 1, which no longer applies with the water mobility).
+- Plan criterion (c constant within +-30 % across cases) fails: c_fw max/min 9.7, c_aw 13, c_fw_end 8.2, c_perm 5.8.
+  Within the D-I proxy alone it is met (c_fw 4.3-7.4, x1.7; c_fw_end 2.6-3.8, x1.4; c_perm 1.5-2.3, x1.5); MBTCA
+  breaks it in both directions (Lienhard 9x lower, Price 2.5x lower than D-I). Cause as E15: D_W(a_w) alone does not
+  set tau; the water solubility of the organic phase and the organic mobility (MBTCA's ~ D_W) enter, and the
+  permeability-based D_perm removes only part of it.
+- MBTCA layer count grows with size at fixed interface width (2 / 3 / 3-4 at 10 / 20 / 30 um); D-I stays at 1.
+  The water times are not affected (exponent 2.0).
+- Checks: mass error <= 7.3e-7 at 20 / 30 um (2.9e-6 in E14's grade-100 10 um reference); wall 14 min - 3.5 h.
+- For the paper: use tau ~ R^2 (exponent 2.0 +- 0.05 for 10-30 um) as a main result, and give c per proxy and D_W bound
+  (D-I: tau_fw = (4.3-7.4) R^2 / (pi^2 D_bar), D_bar the harmonic mean of D_W at f_w 0.05), not as a universal
+  constant.
+
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
 - [x] eta_ref convention: D*eta fixed (eta_ref 0.0086 Pa s) adopted 2026-10-20. Use `--eta_ref 0.008603994797084933`
@@ -396,7 +425,7 @@ within 0.01 of RH (main measure); t99 from f_w with the run's own end radius (sa
 - [x] three-mobility model — session 2 (fast mode; xi_w is the dominant uncertainty)
 - [x] constrain xi_w and D_W(a_w) from measured water diffusion — session 2 (`--dw_model`)
 - [ ] Price 2015 ESI Table S2 (blocked for scripts; download by hand) to replace the x100 SOM bracket
-- [ ] redo the tau ~ R^2/(pi^2 D_bar) scaling with a water-based D_bar (harmonic mean of D_W(a_w) over the particle)
+- [x] redo the tau ~ R^2/(pi^2 D_bar) scaling with a water-based D_bar — session 3k (E13: tau ~ R^2 holds, c proxy-specific)
 - [ ] DTAA, terpenylic acid proxies (O:C dependence)
 - [x] size dependence R0 = 1, 3, 30 um — session 2 (tau ~ R^2 for 10-30 um; 1-3 um need a thinner interface)
 - [ ] ramp time scan 6, 20, 60, 200 s (layer-count transition; input for follow-up #4)
