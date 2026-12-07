@@ -1,0 +1,8 @@
+05:40 e15_mbtca_lien_cs80 done e15_mbtca_lien_cs80 {"steps": 2016, "rejected": 6, "wall_s": 811.6697852611542}
+05:44 e15_mbtca_price_cs80 done e15_mbtca_price_cs80 {"steps": 2400, "rejected": 52, "wall_s": 1015.6402862071991}
+05:55 e15_mbtca_lien_a92 done e15_mbtca_lien_a92 {"steps": 3794, "rejected": 21, "wall_s": 1713.7934432029724}
+06:05 e15_mbtca_price_a92 done e15_mbtca_price_a92 {"steps": 5572, "rejected": 302, "wall_s": 2298.885989189148}
+06:24 e15_mbtca_price_cs80_mob-3 done e15_mbtca_price_cs80_mob-3 {"steps": 1768, "rejected": 4, "wall_s": 1029.3675961494446}
+06:25 e15_mbtca_lien_a92_mob-3 done e15_mbtca_lien_a92_mob-3 {"steps": 1801, "rejected": 9, "wall_s": 1131.8694882392883}
+06:26 e15_mbtca_price_a92_mob-3 done e15_mbtca_price_a92_mob-3 {"steps": 1809, "rejected": 4, "wall_s": 1144.4244811534882}
+06:26 e15_mbtca_lien_cs80_mob-3 done e15_mbtca_lien_cs80_mob-3 {"steps": 1800, "rejected": 19, "wall_s": 1152.0352697372437}

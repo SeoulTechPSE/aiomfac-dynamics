@@ -349,6 +349,43 @@ within 0.01 of RH (main measure); t99 from f_w with the run's own end radius (sa
   is thinner than the grid; the +16 K runs give the trend. A positivity-preserving (upwinded) AS transport in sph1d
   would be the fix if needed.
 
+## Session 3j (2026-12-07): E15, MBTCA control with E11's settings (branch e15)
+- Setup: run_e15.sh, MBTCA tables of 294.15 K (aiomfac_py 1.4.0), 10 um wet start radius, three-mobility, measured
+  D_W (soa_lienhard / som_price15), H 0, --s_floor smooth, step to RH 0.30, grade 10, n 600 (as E11). MBTCA separates
+  only below RH 0.817, so E11's core-shell start at 0.92 does not exist: two starts, a92 (single phase at RH 0.92, E11's
+  start RH and radius) and cs80 (equilibrium core-shell at RH 0.80, E11's start structure). Diagnostic _mob-3:
+  --eta_ref x 1e-3 (organic and AS mobility 1000x lower, D_W unchanged), i.e. MBTCA thermodynamics with a D-I-like
+  organic mobility (log10 fac min -7.2 vs -4.3). e15_summary.py -> results/E15/summary.csv, figures/E15_mbtca_control.png.
+  All 8 runs finished at grade 10 (wall 14-38 min).
+- t_mean (s; dry-size scaled to DI03's end radius with t ~ R^2 in brackets; ratio to DI03 case a):
+                        Lienhard SOA                Price 2015 SOM
+  D-I f_d 0.3 (E11)     4856                         156
+  D-I f_d 0.5 (E11)     5381 (x1.11)                 171 (x1.10)
+  MBTCA a92              418 [475] x0.098             41 [46] x0.30
+  MBTCA cs80             670 [533] x0.11              63 [50] x0.32
+  MBTCA a92 mob-3       1633 [1843] x0.38             51 [58] x0.37
+  MBTCA cs80 mob-3      2523 [2002] x0.41             89 [71] x0.45
+- With the same D_W(a_w) the MBTCA particle traps water 3-10x shorter than the D-I proxy. Two causes:
+  1. Thermodynamics (x0.4 with D-I-like mobility, both D_W): the D-I organic phase holds much less water at the same
+     a_w (organic-water binary w_water 0.025 / 0.115 at a_w 0.3 / 0.9 vs MBTCA 0.065 / 0.385). The water mobility is
+     D_W(a_w) x w_W, so the D-I shell is less permeable at equal D_W.
+  2. Organic mobility (another x0.26 with Lienhard, x0.8 with Price): MBTCA's organic factor (~1e-4) is comparable to
+     the dry D_W/D_ref (Lienhard ~1e-4), so the organic no longer stays put; with Price D_W is 10-100x higher and the
+     organic mobility matters little. This bounds E14's robustness: t_mean is insensitive to eta only while
+     D_org << D_W (D-I: 1e-7 vs 1e-4; E14's -21 K reaches 1e-5.1 and already gives x0.95-0.97 with Lienhard, x1.00 with
+     Price). For a much less viscous proxy it is not.
+- The D_W bracket still dominates but less: Lienhard/Price x10 (MBTCA) vs x31 (D-I).
+- Structure: MBTCA ends with 2 organic-rich layers (organic centre, AS layer, organic shell; secondary LLPS in the
+  core, as in session 3), D-I with 1. The a92 start passes through 4-5 layers that coarsen within 100-600 s. With the
+  organic mobility 1000x lower the layers stop coarsening (6-9 left at the end): the layer count is set by the organic
+  mobility, the water time much less.
+- tau_org (end state): MBTCA 240-290 s vs D-I 1.2e5 s (x0.002; shell log10 eta 1.7 vs 5.0).
+- Checks: mass error 1.4-1.7e-6 in the four mobile MBTCA runs (plan 1e-6; layers merging), <= 1.1e-6 elsewhere.
+  The Price a92 mean a_w shows a small wiggle near RH + 0.002 (layer merging), well below the 0.01 threshold.
+- For D-I: one paragraph, "the water trapping time depends on the proxy through the water solubility of the organic
+  phase (x2.5) and, once D_org approaches D_W, through the organic mobility; the D-I result (insensitive to eta) holds
+  for D_org << D_W", supplementary figure E15_mbtca_control.png.
+
 ## Next steps (open)
 - [x] kappa_P x0.5, x2 sensitivity of L and t99 (interface width) — session 2
 - [x] eta_ref convention: D*eta fixed (eta_ref 0.0086 Pa s) adopted 2026-10-20. Use `--eta_ref 0.008603994797084933`
